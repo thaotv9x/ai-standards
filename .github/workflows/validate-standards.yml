@@ -32,6 +32,9 @@ jobs:
       - name: Run adapter profile-switch, stale-file cleanup, and path-safety regression tests
         run: node tools/validate/test-adapter-sync.mjs
 
+      - name: Run Phase 5 runtime guards, HITL approval, and hash-chained audit logger tests
+        run: node tools/validate/test-runtime-guards.mjs
+
       - name: Smoke test profile sync and drift check across all 8 active profiles
         shell: bash
         run: |

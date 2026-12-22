@@ -93,6 +93,94 @@
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
       }
     },
+    "delegates_to": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^WF-[0-9]{3}$"
+      }
+    },
+    "stage_contracts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "stage_id",
+          "assigned_agents",
+          "allowed_transitions",
+          "required_inputs",
+          "expected_outputs",
+          "exit_criteria",
+          "hitl_required"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stage_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "assigned_agents": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(AGT-[0-9]{3}|HUMAN-OWNER)$"
+            }
+          },
+          "allowed_transitions": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|COMPLETE)$"
+            }
+          },
+          "required_inputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "expected_outputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "exit_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "hitl_required": {
+            "type": "boolean"
+          },
+          "required_approval_type": {
+            "type": "string",
+            "enum": [
+              "none",
+              "design-sign-off",
+              "scope-sign-off",
+              "production-ddl",
+              "security-waiver",
+              "dependency-addition",
+              "pr-merge",
+              "release-go-no-go"
+            ]
+          }
+        }
+      }
+    },
     "hitl_gates": {
       "type": "array",
       "minItems": 1,
