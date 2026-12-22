@@ -2,13 +2,13 @@
 
 > **Progressive Disclosure Entry Point:** Use this index to locate only the documents relevant to your current task. Do not load unrelated technology stacks into context.
 >
-> **Governance Note:** Phase 1 (Foundation & Governance), Phase 2 (16 Core Standards & Templates), and Phase 3 (15 Technology Stack Standards across 6 active technology groups; Unity deferred, with documented SQLFluff AM04 runtime deferral) are formally accepted and merged on `main`. Phase 4 (8 AI Agents, 11 Skills, 7 Workflows, Orchestration/Model/MCP Policies, Evaluation Benchmarks, and Adapters v2.0.0) is implemented on `phase4/ai-agents-workflows` pending formal human acceptance. Phase 5–6 artifacts remain pending their respective formal phase acceptances.
+> **Governance Note:** Phase 1 (Foundation & Governance), Phase 2 (16 Core Standards & Templates), Phase 3 (15 Technology Stack Standards across 6 active groups; Unity deferred, SQLFluff AM04 local runtime deferred), and Phase 4 (8 AI Agents, 11 Skills, 7 Workflows, Orchestration/Model/MCP Policies, Evaluation Benchmarks, Adapters v2.0.0) are formally accepted and merged on `main`. Phase 5 (Validation & Integration: adapter stale-file cleanup, CI hardening, executable runtime/workflow/approval guards, tamper-evident audit logger, offline E2E simulator, offline evaluation harness, sandbox & local MCP templates) is implemented on `phase5/validation-integration` pending formal human acceptance.
 
 ## 1. Governance & Authoring
 
 | Topic | Path | When to Read |
 |---|---|---|
-| Onboarding & Pilot Guide | [docs/onboarding-and-pilot-guide.md](docs/onboarding-and-pilot-guide.md) | Adopting `AI-Standards` in a downstream project |
+| Onboarding & Pilot Guide | [docs/onboarding-and-pilot-guide.md](docs/onboarding-and-pilot-guide.md) | Adopting `AI-Standards` in a downstream project (all 8 profiles & Agent paths) |
 | Authoring Guide | [governance/authoring-guide.md](governance/authoring-guide.md) | Creating or editing any standard, agent, skill, or workflow document |
 | Versioning Policy | [governance/versioning-policy.md](governance/versioning-policy.md) | Determining SemVer bump, deprecation, or migration rules |
 | Contribution & Approval | [governance/contribution-and-approval.md](governance/contribution-and-approval.md) | Opening a PR, RFC, or reviewing standard changes |
@@ -66,22 +66,23 @@
 
 | Area | Path | Implementation Status |
 |---|---|---|
-| AI Operating Principles | [ai/principles/ai-operating-principles.md](ai/principles/ai-operating-principles.md) | Implemented (5-level Instruction Hierarchy, Pending Phase 4 Acceptance) |
-| Canonical AI Agents | [ai/agents/README.md](ai/agents/README.md) | Implemented (`AGT-001..008`, Pending Phase 4 Acceptance) |
-| AI Skills (Model-Agnostic) | [ai/skills/README.md](ai/skills/README.md) | Implemented (`SKL-001..011`, Pending Phase 4 Acceptance) |
-| Multi-Agent Orchestration | [ai/orchestration/README.md](ai/orchestration/README.md) | Implemented (Task/Result Envelopes & HITL Gates, Pending Phase 4 Acceptance) |
-| Model Capability Policy | [ai/models/README.md](ai/models/README.md) | Implemented (3 abstract tiers & safe fallback policy, Pending Phase 4 Acceptance) |
-| MCP & Tool Permission Policy | [ai/mcp/README.md](ai/mcp/README.md) | Implemented (Default-deny & runtime enforcement matrix, Pending Phase 4 Acceptance) |
-| AI Evaluation & Benchmarks | [ai/evaluation/README.md](ai/evaluation/README.md) | Implemented (Golden fixtures, finite PI corpus, envelope tests, Pending Phase 4 Acceptance) |
-| SDLC Workflows | [workflows/README.md](workflows/README.md) | Implemented (`WF-001..007`, Pending Phase 4 Acceptance) |
-| Templates | [templates/README.md](templates/README.md) | Implemented (12 templates: 9 Phase 1–2 + 3 Phase 4 templates) |
+| AI Operating Principles | [ai/principles/ai-operating-principles.md](ai/principles/ai-operating-principles.md) | Accepted (Phase 4) |
+| Canonical AI Agents | [ai/agents/README.md](ai/agents/README.md) | Accepted (Phase 4 — `AGT-001..008`) |
+| AI Skills (Model-Agnostic) | [ai/skills/README.md](ai/skills/README.md) | Accepted (Phase 4 — `SKL-001..011`) |
+| Multi-Agent Orchestration | [ai/orchestration/README.md](ai/orchestration/README.md) | Accepted (Phase 4) |
+| Model Capability Policy | [ai/models/README.md](ai/models/README.md) | Accepted (Phase 4) |
+| MCP Policy & Opt-In Template | [ai/mcp/README.md](ai/mcp/README.md) | Policy Accepted (Phase 4); Disabled Local Template (Pending Phase 5 Acceptance) |
+| AI Evaluation & Benchmarks | [ai/evaluation/README.md](ai/evaluation/README.md) | Corpora Accepted (Phase 4); Offline Scorer & E2E CLI (Pending Phase 5 Acceptance) |
+| SDLC Workflows | [workflows/README.md](workflows/README.md) | Accepted (Phase 4 — `WF-001..007`) |
+| Templates | [templates/README.md](templates/README.md) | Accepted (12 templates across Phases 1–4) |
 
-## 5. Packaging, Schemas & Tooling
+## 5. Packaging, Sandbox References, Schemas & Tooling
 
 | Area | Path | Implementation Status |
 |---|---|---|
-| Profiles | [profiles/README.md](profiles/README.md) | Implemented (8 profiles synced with Agents, Skills, Workflows; Pending Phase 4 Acceptance) |
-| AI Tool Adapters | [adapters/README.md](adapters/README.md) | Implemented v2.0.0 (`agents-md`, `antigravity`, `claude` with Agent projections; Pending Phase 4 Acceptance) |
-| Executable Configs | [configs/README.md](configs/README.md) | Accepted Phase 3 (Java Checkstyle, Angular TS/ESLint, SQLFluff with AM04 runtime deferral; Unity Deferred) |
-| JSON Schemas | [schemas/README.md](schemas/README.md) | Implemented (8 Draft 2020-12 schemas: 4 Phase 1 + 4 Phase 4) |
-| Automation Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo.mjs`, `test-phase4-contracts.mjs`, `sync-standards.mjs`; Pending Phase 4/5 Acceptance) |
+| Profiles | [profiles/README.md](profiles/README.md) | Accepted (Phase 4 — 8 profiles synced & CI-verified in Phase 5) |
+| AI Tool Adapters | [adapters/README.md](adapters/README.md) | Accepted v2.0.0 (`agents-md`, `antigravity`, `claude`; stale cleanup hardened in Phase 5) |
+| Executable Configs | [configs/README.md](configs/README.md) | Accepted Phase 3 (Java Checkstyle, Angular TS/ESLint, SQLFluff; Unity Deferred) |
+| Host Sandbox Reference Templates | [configs/sandbox/README.md](configs/sandbox/README.md) | Implemented (Opt-in Devcontainer & `PreToolUse` hook; Host Sandbox `NOT VERIFIED` locally; Pending Phase 5 Acceptance) |
+| JSON Schemas | [schemas/README.md](schemas/README.md) | 9 Draft 2020-12 schemas (Phase 1 + Phase 4 + `audit-record.schema.json` in Phase 5) |
+| Automation, Runtime & Eval Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo`, `test-phase4-contracts`, `test-adapter-sync`, `test-runtime-guards`, `sync-standards`, `verify-handoff`, `audit-logger`, `run-e2e-simulation`, `run-offline-eval`; Pending Phase 5 Acceptance) |

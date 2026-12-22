@@ -1,0 +1,40 @@
+{
+  "$comment": "OPT-IN REFERENCE TEMPLATE ONLY. Do NOT treat this file as proof of verified host sandboxing. Requires explicit human setup on a container-capable host.",
+  "name": "ai-standards-sandboxed-agent-workspace",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "workspaceFolder": "/workspace",
+  "runArgs": [
+    "--read-only",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges:true",
+    "--pids-limit=256",
+    "--memory=4g",
+    "--cpus=2",
+    "--tmpfs=/tmp:rw,noexec,nosuid,size=512m",
+    "--network=none"
+  ],
+  "containerEnv": {
+    "AI_STANDARDS_SANDBOX_MODE": "strict-offline-unit-test",
+    "AI_STANDARDS_ALLOW_PRODUCTION_DB_CREDENTIALS": "false",
+    "AI_STANDARDS_ALLOW_AUTO_INSTALL_MCP": "false"
+  },
+  "excludedHostPathsPolicy": [
+    ".env",
+    ".env.*",
+    "~/.ssh",
+    "~/.aws",
+    "~/.azure",
+    "~/.config/gcloud",
+    "~/.kube",
+    "**/*.pem",
+    "**/*.key"
+  ],
+  "ephemeralDatabasePolicy": {
+    "production_db_access": false,
+    "allowed_mode": "ephemeral-synthetic-local-container-only",
+    "note": "Only enable isolated bridge networking for ephemeral Testcontainers integration runs; keep --network=none for unit tests per STD-TEST-002 R6."
+  }
+}
