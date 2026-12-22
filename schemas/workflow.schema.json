@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-standards:schema:workflow:1.0.0",
+  "title": "AI-Standards SDLC Workflow Schema",
+  "description": "Validates YAML frontmatter of orchestrated human + AI workflows under workflows/.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "title",
+    "status",
+    "version",
+    "applies_to",
+    "orchestrator",
+    "agents_involved",
+    "standards_referenced",
+    "skills_referenced",
+    "stages",
+    "hitl_gates",
+    "max_repair_attempts",
+    "owner"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^WF-[0-9]{3}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "proposed", "active", "deprecated", "retired"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "applies_to": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "orchestrator": {
+      "type": "string",
+      "pattern": "^AGT-[0-9]{3}$"
+    },
+    "agents_involved": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^AGT-[0-9]{3}$"
+      }
+    },
+    "standards_referenced": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^STD-[A-Z]+-[0-9]{3}$"
+      }
+    },
+    "skills_referenced": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^SKL-[0-9]{3}$"
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "hitl_gates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "max_repair_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+  }
+}

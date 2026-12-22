@@ -1,5 +1,5 @@
 name: angular-web-app
-version: 1.0.0
+version: 1.1.0
 description: Frontend web application profile for strict TypeScript Angular apps consuming REST APIs.
 stacks:
   - angular
@@ -13,18 +13,30 @@ include:
     - testing
   stacks:
     - standards/stacks/angular
+  agents:
+    - ai/agents/AGT-001-ai-orchestrator.md
+    - ai/agents/AGT-002-solution-architect.md
+    - ai/agents/AGT-004-frontend-developer.md
+    - ai/agents/AGT-006-security-reviewer.md
+    - ai/agents/AGT-007-qa-tester.md
+    - ai/agents/AGT-008-code-reviewer.md
   skills:
     - ai/skills/core/SKL-001-code-review.md
     - ai/skills/core/SKL-002-api-contract-review.md
     - ai/skills/core/SKL-003-security-audit.md
     - ai/skills/core/SKL-004-tech-spec-authoring.md
     - ai/skills/core/SKL-005-test-design-and-audit.md
+    - ai/skills/core/SKL-009-requirement-analysis.md
+    - ai/skills/core/SKL-010-refactoring-and-rca.md
+    - ai/skills/core/SKL-011-documentation-authoring.md
     - ai/skills/stacks/SKL-007-angular-component-review.md
   workflows:
     - workflows/feature-delivery.md
     - workflows/bugfix-and-rca.md
     - workflows/architecture-review.md
     - workflows/release-readiness.md
+    - workflows/requirement-intake.md
+    - workflows/pr-review-and-security-gate.md
   templates:
     - templates/tech-spec-template.md
     - templates/adr-template.md

@@ -1,5 +1,5 @@
 name: database-oracle
-version: 1.0.0
+version: 1.1.0
 description: Engine-specific database schema and migration profile for Oracle Database (19c LTS and 26ai LTS).
 stacks:
   - oracle
@@ -11,14 +11,24 @@ include:
     - testing
   stacks:
     - standards/stacks/database/oracle
+  agents:
+    - ai/agents/AGT-001-ai-orchestrator.md
+    - ai/agents/AGT-005-database-engineer.md
+    - ai/agents/AGT-006-security-reviewer.md
+    - ai/agents/AGT-007-qa-tester.md
+    - ai/agents/AGT-008-code-reviewer.md
   skills:
     - ai/skills/core/SKL-001-code-review.md
     - ai/skills/core/SKL-003-security-audit.md
+    - ai/skills/core/SKL-005-test-design-and-audit.md
+    - ai/skills/core/SKL-010-refactoring-and-rca.md
+    - ai/skills/core/SKL-011-documentation-authoring.md
     - ai/skills/stacks/SKL-008-database-migration-review.md
   workflows:
     - workflows/database-migration.md
     - workflows/bugfix-and-rca.md
     - workflows/release-readiness.md
+    - workflows/pr-review-and-security-gate.md
   templates:
     - templates/adr-template.md
     - templates/pr-template.md

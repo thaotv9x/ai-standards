@@ -1,0 +1,49 @@
+# Model-Agnostic Capability & Fallback Policy
+# Agents bind to abstract capability tiers—NEVER hardcoded vendor model IDs.
+# Provider capabilities differ in native subagents, tool calling, context limits,
+# and reasoning controls; never assume provider equivalence without verification.
+
+schema_version: "1.0.0"
+policy_version: "1.0.0"
+
+tiers:
+  tier-reasoning-high:
+    description: "High-reasoning, high-instruction-adherence tier for orchestration, architecture, security auditing, and code review."
+    min_context_tokens: 128000
+    requires_structured_tool_calling: true
+    reasoning_effort: high
+    assigned_agents:
+      - AGT-001
+      - AGT-002
+      - AGT-006
+      - AGT-008
+    allow_downgrade_on_quota_exhaustion: false
+    fallback_policy: "Fallback ONLY to an explicitly verified equivalent high-reasoning model from another configured provider. Never silently downgrade AGT-006 (security-reviewer) or AGT-008 (code-reviewer) to a smaller/faster tier; halt with NEEDS_HUMAN_APPROVAL if unavailable."
+
+  tier-coding-balanced:
+    description: "Balanced code synthesis, refactoring, and test-execution tier for scoped builders and QA."
+    min_context_tokens: 64000
+    requires_structured_tool_calling: true
+    reasoning_effort: medium
+    assigned_agents:
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    allow_downgrade_on_quota_exhaustion: false
+    fallback_policy: "Fallback only to a verified coding-capable model meeting context and tool-calling requirements. Escalate to higher tier or human after 2 failed repair attempts."
+
+  tier-fast-utility:
+    description: "Low-latency, low-cost tier for non-critical summarization or deterministic metadata triage."
+    min_context_tokens: 32000
+    requires_structured_tool_calling: false
+    reasoning_effort: low
+    assigned_agents: []
+    allow_downgrade_on_quota_exhaustion: true
+    fallback_policy: "Safe to fallback across any verified utility model; never used for security or merge verdicts."
+
+cost_and_quota_controls:
+  progressive_disclosure_required: true
+  max_repair_attempts_per_stage: 2
+  require_capability_verification_before_fallback: true
+  provider_feature_parity_assumption: false

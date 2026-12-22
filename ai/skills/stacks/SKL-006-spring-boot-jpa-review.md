@@ -1,22 +1,24 @@
 ---
 id: SKL-006
 name: spring-boot-jpa-review
-description: Reviews Java Spring Boot services for DI patterns, DTO isolation, ProblemDetail errors, JPA lazy/N+1 safety, transaction scope, and Testcontainers usage.
+description: Reviews Java Spring Boot services across architecture, JPA/transactions, Spring Security/audit, concurrency/Virtual Threads, HikariCP/JDBC, and Maven/Gradle builds.
 layer: stack
 stacks:
   - java-spring-boot
 status: active
-version: 1.0.0
+version: 1.1.0
 standards_referenced:
   - STD-JAVA-001
   - STD-JAVA-002
+  - STD-JAVA-003
+  - STD-JAVA-004
   - STD-ARCH-001
   - STD-DB-002
   - STD-TEST-002
 inputs:
-  - Java Spring Boot source files, entities, repositories, application.yml, or PR diff
+  - Java Spring Boot source files, security configs, entities, repositories, application.yml, pom.xml/build.gradle, or PR diff
 outputs:
-  - Spring Boot & JPA review findings tagged [blocking] / [suggestion] / [nit] citing STD-JAVA-001 and STD-JAVA-002
+  - Prioritized Spring Boot review findings tagged [blocking] / [suggestion] / [nit] citing STD-JAVA-001..004
 triggers:
   - review spring boot code
   - check JPA and transactions
@@ -24,20 +26,29 @@ triggers:
 owner: java-guild
 ---
 
-# SKL-006: Java Spring Boot & JPA Review
+# SKL-006: Java Spring Boot Comprehensive Review
 
 ## 1. Objective
 
-Detect Spring Boot and JPA anti-patterns before merge by auditing code and configuration against `STD-JAVA-001` and `STD-JAVA-002`.
+Detect Spring Boot architecture, JPA, security, concurrency, JDBC, and build anti-patterns before merge against `STD-JAVA-001`, `STD-JAVA-002`, `STD-JAVA-003`, and `STD-JAVA-004`.
 
-## 2. Procedure
+## 2. Applicability & Prerequisites
 
-1. **DI & Layering (`STD-JAVA-001 R1, R2`):** Flag field `@Autowired`, controllers directly calling repositories, missing `@Valid`, or JPA `@Entity` objects returned/accepted directly on REST endpoints.
-2. **Error & Config Hygiene (`STD-JAVA-001 R3–R6`):** Verify `@RestControllerAdvice` emits RFC 9457 `ProblemDetail`, external configs use `@ConfigurationProperties` + `@Validated`, HTTP clients configure explicit connect/read timeouts, and logging uses SLF4J (no `System.out`/`printStackTrace`).
-3. **JPA Configuration & Fetch Safety (`STD-JAVA-002 R1, R2, R6`):** Check `spring.jpa.open-in-view=false`, `ddl-auto=validate`, `FetchType.LAZY` on `@ManyToOne`/`@OneToOne`, absence of Lombok `@Data` on `@Entity`, and protection against N+1 queries via `@EntityGraph`/`JOIN FETCH`/DTO projections.
-4. **Transaction Boundaries (`STD-JAVA-002 R3, R4`):** Verify `@Transactional` sits on application services (with `readOnly = true` on reads), no outbound HTTP/RPC calls execute inside open transactions, and all JPQL/native queries are parameterized.
-5. **Testing Strategy (`STD-JAVA-002 R5, R7`):** Confirm plain unit tests inject `Clock`, controllers use `@WebMvcTest`, persistence/migrations test against real database engines via Testcontainers (not H2 substitutes), and ArchUnit rules cover new packages.
+- **Primary Agents:** `AGT-008` (`code-reviewer`), `AGT-006` (`security-reviewer` for `STD-JAVA-003`); self-check by `AGT-003` (`backend-developer`).
+- **Version Context:** Reference `standards/stacks/VERSION-POLICY.md` (Java 21/25 LTS + Spring Boot 4.x recommended; Java 17 min; Spring Boot 3.5.x commercial/legacy only).
 
-## 3. Output Format
+## 3. Procedure
 
-List findings by severity (`[blocking]`, `[suggestion]`, `[nit]`) with `file:line`, cited rule (e.g., `STD-JAVA-002 R3`), failure mode (e.g., N+1 query or connection pool starvation), and exact fix.
+1. **DI, Web & Observability (`STD-JAVA-001`):** Flag field `@Autowired`, Controller-to-Repository calls, exposed JPA `@Entity` payloads, missing `@Valid`/`record` DTOs, non-RFC-9457 error handling, scattered `@Value` configs, unbounded HTTP client timeouts, `System.out`/`printStackTrace`, or Actuator liveness checks querying external DBs.
+2. **JPA, Transactions & Testing (`STD-JAVA-002`):** Verify `open-in-view=false`, `ddl-auto=validate`, `FetchType.LAZY` on `@ManyToOne`/`@OneToOne`, N+1 protection, no Lombok `@Data` on `@Entity`, `@Transactional` on service boundaries (`readOnly = true` on reads, zero remote HTTP calls inside), parameterized queries, injected `Clock`, `@WebMvcTest`, and real-engine Testcontainers (no H2 production-SQL substitutes).
+3. **Spring Security & Audit (`STD-JAVA-003`):** Verify Lambda-DSL `SecurityFilterChain` with `.anyRequest().authenticated()`, JWT `alg`/`iss`/`aud`/`exp`/`nbf` validators, `@EnableMethodSecurity` + `@PreAuthorize` ownership checks, safe CSRF/CORS, RFC 9457 `401`/`403` handlers, segregated audit event emission, and negative security tests.
+4. **Concurrency, JDBC & Build (`STD-JAVA-004`):** Flag unbounded `@Async` executors, missing MDC/trace `TaskDecorator` or `AsyncUncaughtExceptionHandler`, Java 21 `synchronized` I/O virtual-thread pinning, untuned HikariCP (`connection-timeout`/`maximum-pool-size`), unbatched large JDBC writes, missing `./mvnw`/`./gradlew`, or dynamic/`-SNAPSHOT` release dependencies.
+
+## 4. Output Contract
+
+List findings by severity (`[blocking]`, `[suggestion]`, `[nit]`) with `file:line`, exact `STD-JAVA-00X (Rn)` citation, failure mode, and concrete fix.
+
+## 5. Verification & Golden Test Scenarios
+
+- **Positive scenario:** Constructor-injected service, `record` DTOs, `open-in-view=false`, default-deny `SecurityFilterChain`, bounded `ThreadPoolTaskExecutor`, and Testcontainers IT -> `APPROVE`.
+- **Negative scenario:** `@Autowired` field + HTTP call inside `@Transactional` + `.anyRequest().permitAll()` -> `[blocking]` citing `STD-JAVA-001 R1`, `STD-JAVA-002 R3`, `STD-JAVA-003 R1`.

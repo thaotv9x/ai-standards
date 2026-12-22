@@ -13,3 +13,6 @@ Reusable, language-agnostic templates for both `AI-Standards` governance and con
 | Test Plan | [test-plan-template.md](test-plan-template.md) | Structured verification strategy for features and releases |
 | Project Manifest | [ai-standards-manifest-template.yaml](ai-standards-manifest-template.yaml) | Consumer repo `ai-standards.yaml` configuration for syncing standards |
 | Consumer CI Drift Check | [consumer-ci-drift-check.yml](consumer-ci-drift-check.yml) | Reusable GitHub Actions PR workflow enforcing `--check` in downstream repos |
+| AI Skill Document | [skill-doc-template.md](skill-doc-template.md) | Authoring model-agnostic AI Skills conforming to `schemas/skill.schema.json` |
+| AI Agent Blueprint | [agent-blueprint-template.md](agent-blueprint-template.md) | Authoring canonical Agent blueprints conforming to `schemas/agent.schema.json` |
+| SDLC Workflow | [workflow-template.md](workflow-template.md) | Authoring orchestrated workflows conforming to `schemas/workflow.schema.json` |

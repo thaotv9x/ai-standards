@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-standards:schema:mcp-policy:1.0.0",
+  "title": "AI-Standards MCP and Tool Permission Policy Schema",
+  "description": "Validates declarative tool and MCP permission policy under ai/mcp/tool-permission-policy.yaml.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "policy_version",
+    "default_deny",
+    "allow_auto_install_mcp",
+    "allow_production_db_credentials",
+    "categories"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "policy_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "default_deny": {
+      "type": "boolean",
+      "const": true
+    },
+    "allow_auto_install_mcp": {
+      "type": "boolean",
+      "const": false
+    },
+    "allow_production_db_credentials": {
+      "type": "boolean",
+      "const": false
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "declared_policy",
+          "runtime_enforcement_layer",
+          "read_agents",
+          "write_agents",
+          "hitl_required_actions",
+          "prohibited_actions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["filesystem", "git", "database", "terminal", "testing", "documentation", "external-api"]
+          },
+          "declared_policy": {
+            "type": "string",
+            "minLength": 10
+          },
+          "runtime_enforcement_layer": {
+            "type": "string",
+            "minLength": 10
+          },
+          "read_agents": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^AGT-[0-9]{3}$"
+            }
+          },
+          "write_agents": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^AGT-[0-9]{3}$"
+            }
+          },
+          "hitl_required_actions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "prohibited_actions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
