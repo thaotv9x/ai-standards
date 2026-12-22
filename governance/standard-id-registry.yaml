@@ -278,6 +278,18 @@ allocated:
       name: database-migration-review
       path: ai/skills/stacks/SKL-008-database-migration-review.md
       status: active
+    - id: SKL-009
+      name: requirement-analysis
+      path: ai/skills/core/SKL-009-requirement-analysis.md
+      status: active
+    - id: SKL-010
+      name: refactoring-and-rca
+      path: ai/skills/core/SKL-010-refactoring-and-rca.md
+      status: active
+    - id: SKL-011
+      name: documentation-authoring
+      path: ai/skills/core/SKL-011-documentation-authoring.md
+      status: active
   workflows:
     - id: WF-001
       title: Feature Delivery Workflow
