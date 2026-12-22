@@ -182,12 +182,26 @@ for (const file of standardFiles) {
     if (!Array.isArray(fm.stacks) || fm.stacks.length !== 1 || fm.stacks[0] !== 'all') {
       fail(`${rel}: core standard MUST set stacks: [all].`);
     }
+    if (Array.isArray(fm.extends) && fm.extends.length > 0) {
+      fail(`${rel}: core standard MUST NOT extend other standards (extends must be []).`);
+    }
   } else if (fm.layer === 'stack') {
     if (!Array.isArray(fm.extends) || fm.extends.length === 0) {
       fail(`${rel}: stack standard MUST extend at least one Core Standard ID.`);
     } else {
-      stackExtends.set(fm.id, { rel, refs: fm.extends });
+      stackExtends.set(fm.id, { rel, refs: fm.extends, raw });
     }
+    if (Array.isArray(fm.stacks) && fm.stacks.includes('all')) {
+      fail(`${rel}: stack standard MUST NOT include "all" in stacks.`);
+    }
+    if (!raw.includes('VERSION-POLICY.md')) {
+      fail(`${rel}: stack standard MUST reference VERSION-POLICY.md.`);
+    }
+  }
+
+  // Objective PASS/FAIL Acceptance Criteria check across all Core & Stack standards
+  if (!raw.includes('Acceptance Criteria') || !raw.includes('**PASS:**') || !raw.includes('**FAIL:**')) {
+    fail(`${rel}: missing objective Acceptance Criteria with **PASS:** and **FAIL:** conditions.`);
   }
 
   if (fm.status === 'deprecated' && !fm.sunset_date) {
@@ -203,10 +217,15 @@ for (const file of standardFiles) {
   }
 }
 
-for (const [sid, { rel, refs }] of stackExtends.entries()) {
+for (const [sid, { rel, refs, raw }] of stackExtends.entries()) {
+  const refSecIdx = raw.indexOf('## 6. References');
+  const refSection = refSecIdx >= 0 ? raw.slice(refSecIdx) : '';
   for (const ref of refs) {
     if (!coreIds.has(ref)) {
       fail(`${rel} (${sid}): extends "${ref}" which is not an existing Core Standard ID.`);
+    }
+    if (!new RegExp(`\\[${ref}\\]\\([^)]+\\.md\\)`).test(refSection)) {
+      fail(`${rel} (${sid}): extended Core Standard "${ref}" MUST be linked via relative Markdown link in Section 6 References.`);
     }
   }
 }
@@ -231,6 +250,16 @@ for (const file of skillFiles) {
       fail(`Duplicate Skill ID "${fm.id}" in ${rel}.`);
     }
     foundSkills.set(fm.id, rel);
+  }
+
+  if (fm.layer === 'core') {
+    if (!Array.isArray(fm.stacks) || fm.stacks.length !== 1 || fm.stacks[0] !== 'all') {
+      fail(`${rel}: core skill MUST set stacks: [all].`);
+    }
+  } else if (fm.layer === 'stack') {
+    if (Array.isArray(fm.stacks) && fm.stacks.includes('all')) {
+      fail(`${rel}: stack skill MUST NOT include "all" in stacks.`);
+    }
   }
 
   for (const ref of fm.standards_referenced || []) {

@@ -2,7 +2,7 @@
 
 > **Progressive Disclosure Entry Point:** Use this index to locate only the documents relevant to your current task. Do not load unrelated technology stacks into context.
 >
-> **Governance Note:** Phase 1 (Foundation & Governance) is pending formal human acceptance. Phase 2–6 documents listed below are present in the repository as implemented drafts (`Implemented — Pending Phase Acceptance`), not yet formally signed off.
+> **Governance Note:** Phase 1 (Foundation & Governance) and Phase 2 (16 Core Standards & Templates) are accepted and merged on `main`. Phase 3 Technology Stack Standards (15 overlays across 6 technology groups; Unity deferred) are implemented on `phase3/technologystandards` pending formal human acceptance. Phase 4–6 artifacts remain pending their respective formal phase acceptances.
 
 ## 1. Governance & Authoring
 
@@ -18,41 +18,48 @@
 
 ## 2. Core Standards (Universal — Language-Agnostic)
 
-> *Phase 2 deliverables — implemented on disk, pending formal Phase 2 acceptance.*
+> *Phase 2 deliverables — 16 Core Standards accepted and merged on `main`.*
 
 | ID | Domain | Title | Path | Doc Status |
 |---|---|---|---|---|
-| `STD-SE-001` | Software Engineering | Git Branching and Commit Conventions | [STD-SE-001](standards/core/software-engineering/STD-SE-001-git-branching-and-commits.md) | Implemented (Pending Acceptance) |
-| `STD-SE-002` | Software Engineering | Code Review and Pull Request Standards | [STD-SE-002](standards/core/software-engineering/STD-SE-002-code-review-and-pull-requests.md) | Implemented (Pending Acceptance) |
-| `STD-SE-003` | Software Engineering | CI/CD & Build Reproducibility | [STD-SE-003](standards/core/software-engineering/STD-SE-003-ci-cd-and-build-reproducibility.md) | Implemented (Pending Acceptance) |
-| `STD-ARCH-001` | Architecture | Modularity and Dependency Boundaries | [STD-ARCH-001](standards/core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md) | Implemented (Pending Acceptance) |
-| `STD-ARCH-002` | Architecture | Reliability, Resilience, and Observability | [STD-ARCH-002](standards/core/architecture/STD-ARCH-002-reliability-and-observability.md) | Implemented (Pending Acceptance) |
-| `STD-CODE-001` | Coding | Naming, Readability, and Complexity Control | [STD-CODE-001](standards/core/coding/STD-CODE-001-naming-readability-and-complexity.md) | Implemented (Pending Acceptance) |
-| `STD-CODE-002` | Coding | Error Handling and Defensive Boundaries | [STD-CODE-002](standards/core/coding/STD-CODE-002-error-handling-and-defensive-boundaries.md) | Implemented (Pending Acceptance) |
-| `STD-DB-001` | Database | Relational Schema Design and Naming Standards | [STD-DB-001](standards/core/database/STD-DB-001-schema-design-and-naming.md) | Implemented (Pending Acceptance) |
-| `STD-DB-002` | Database | Database Migrations and Transaction Safety | [STD-DB-002](standards/core/database/STD-DB-002-migrations-and-transactions.md) | Implemented (Pending Acceptance) |
-| `STD-API-001` | API | REST API Design, Pagination, and Versioning | [STD-API-001](standards/core/api/STD-API-001-rest-design-and-versioning.md) | Implemented (Pending Acceptance) |
-| `STD-API-002` | API | API Error Contract and Backward Compatibility | [STD-API-002](standards/core/api/STD-API-002-api-error-contract-and-compatibility.md) | Implemented (Pending Acceptance) |
-| `STD-SEC-001` | Security | Secrets Management and Configuration Security | [STD-SEC-001](standards/core/security/STD-SEC-001-secrets-and-configuration-security.md) | Implemented (Pending Acceptance) |
-| `STD-SEC-002` | Security | Input Validation, AuthN/AuthZ, OWASP, and AI Security Controls | [STD-SEC-002](standards/core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md) | Implemented (Pending Acceptance) |
-| `STD-SEC-003` | Security | Data Privacy, PII Classification & Audit Logging | [STD-SEC-003](standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md) | Implemented (Pending Acceptance) |
-| `STD-TEST-001` | Testing | Test Strategy, Pyramid, and Quality Gates | [STD-TEST-001](standards/core/testing/STD-TEST-001-test-strategy-and-pyramid.md) | Implemented (Pending Acceptance) |
-| `STD-TEST-002` | Testing | Test Determinism, Speed, and Data Isolation | [STD-TEST-002](standards/core/testing/STD-TEST-002-test-determinism-and-data-isolation.md) | Implemented (Pending Acceptance) |
+| `STD-SE-001` | Software Engineering | Git Branching and Commit Conventions | [STD-SE-001](standards/core/software-engineering/STD-SE-001-git-branching-and-commits.md) | Accepted (Phase 2) |
+| `STD-SE-002` | Software Engineering | Code Review and Pull Request Standards | [STD-SE-002](standards/core/software-engineering/STD-SE-002-code-review-and-pull-requests.md) | Accepted (Phase 2) |
+| `STD-SE-003` | Software Engineering | CI/CD & Build Reproducibility | [STD-SE-003](standards/core/software-engineering/STD-SE-003-ci-cd-and-build-reproducibility.md) | Accepted (Phase 2) |
+| `STD-ARCH-001` | Architecture | Modularity and Dependency Boundaries | [STD-ARCH-001](standards/core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md) | Accepted (Phase 2) |
+| `STD-ARCH-002` | Architecture | Reliability, Resilience, and Observability | [STD-ARCH-002](standards/core/architecture/STD-ARCH-002-reliability-and-observability.md) | Accepted (Phase 2) |
+| `STD-CODE-001` | Coding | Naming, Readability, and Complexity Control | [STD-CODE-001](standards/core/coding/STD-CODE-001-naming-readability-and-complexity.md) | Accepted (Phase 2) |
+| `STD-CODE-002` | Coding | Error Handling and Defensive Boundaries | [STD-CODE-002](standards/core/coding/STD-CODE-002-error-handling-and-defensive-boundaries.md) | Accepted (Phase 2) |
+| `STD-DB-001` | Database | Relational Schema Design and Naming Standards | [STD-DB-001](standards/core/database/STD-DB-001-schema-design-and-naming.md) | Accepted (Phase 2) |
+| `STD-DB-002` | Database | Database Migrations and Transaction Safety | [STD-DB-002](standards/core/database/STD-DB-002-migrations-and-transactions.md) | Accepted (Phase 2) |
+| `STD-API-001` | API | REST API Design, Pagination, and Versioning | [STD-API-001](standards/core/api/STD-API-001-rest-design-and-versioning.md) | Accepted (Phase 2) |
+| `STD-API-002` | API | API Error Contract and Backward Compatibility | [STD-API-002](standards/core/api/STD-API-002-api-error-contract-and-compatibility.md) | Accepted (Phase 2) |
+| `STD-SEC-001` | Security | Secrets Management and Configuration Security | [STD-SEC-001](standards/core/security/STD-SEC-001-secrets-and-configuration-security.md) | Accepted (Phase 2) |
+| `STD-SEC-002` | Security | Input Validation, AuthN/AuthZ, OWASP, and AI Security Controls | [STD-SEC-002](standards/core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md) | Accepted (Phase 2) |
+| `STD-SEC-003` | Security | Data Privacy, PII Classification & Audit Logging | [STD-SEC-003](standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md) | Accepted (Phase 2) |
+| `STD-TEST-001` | Testing | Test Strategy, Pyramid, and Quality Gates | [STD-TEST-001](standards/core/testing/STD-TEST-001-test-strategy-and-pyramid.md) | Accepted (Phase 2) |
+| `STD-TEST-002` | Testing | Test Determinism, Speed, and Data Isolation | [STD-TEST-002](standards/core/testing/STD-TEST-002-test-determinism-and-data-isolation.md) | Accepted (Phase 2) |
 
 ## 3. Technology Stack Overlays
 
-> *Phase 3 deliverables — implemented on disk (Unity deferred), pending formal Phase 3 acceptance.*
+> *Phase 3 deliverables — 15 Stack Standards across 6 active technology groups (Unity deferred), governed by [VERSION-POLICY.md](standards/stacks/VERSION-POLICY.md); pending formal Phase 3 acceptance.*
 
 | ID | Stack | Title | Path | Doc Status |
 |---|---|---|---|---|
-| `STD-JAVA-001` | Java Spring Boot | Java and Spring Boot Architecture and Coding Conventions | [STD-JAVA-001](standards/stacks/java-spring-boot/STD-JAVA-001-spring-boot-architecture-and-conventions.md) | Implemented (Pending Acceptance) |
-| `STD-JAVA-002` | Java Spring Boot | Spring Data JPA, Transactions, and Testing Standards | [STD-JAVA-002](standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md) | Implemented (Pending Acceptance) |
-| `STD-ANG-001` | Angular | Angular Architecture, TypeScript Strictness, and Reactivity | [STD-ANG-001](standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md) | Implemented (Pending Acceptance) |
-| `STD-ANG-002` | Angular | Angular Testing, Performance, and Bundle Budgets | [STD-ANG-002](standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md) | Implemented (Pending Acceptance) |
-| `STD-PG-001` | PostgreSQL | PostgreSQL Schema, Indexing, and Safe Migration Standards | [STD-PG-001](standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md) | Implemented (Pending Acceptance) |
-| `STD-MSSQL-001` | SQL Server | SQL Server Schema, T-SQL, and Safe Migration Standards | [STD-MSSQL-001](standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md) | Implemented (Pending Acceptance) |
-| `STD-ORA-001` | Oracle | Oracle Database Schema, PL/SQL, and Safe Migration Standards | [STD-ORA-001](standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md) | Implemented (Pending Acceptance) |
-| `STD-MYSQL-001` | MySQL / MariaDB | MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards | [STD-MYSQL-001](standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md) | Implemented (Pending Acceptance) |
+| `STD-JAVA-001` | Java Spring Boot | Java and Spring Boot Architecture and Coding Conventions | [STD-JAVA-001](standards/stacks/java-spring-boot/STD-JAVA-001-spring-boot-architecture-and-conventions.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-JAVA-002` | Java Spring Boot | Spring Data JPA, Transactions, and Testing Standards | [STD-JAVA-002](standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-JAVA-003` | Java Spring Boot | Spring Security, Authentication, Authorization, and Audit Integration | [STD-JAVA-003](standards/stacks/java-spring-boot/STD-JAVA-003-spring-security-authn-authz-and-audit.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-JAVA-004` | Java Spring Boot | Java Concurrency, Async Execution, JDBC Performance, and Build Governance | [STD-JAVA-004](standards/stacks/java-spring-boot/STD-JAVA-004-concurrency-jdbc-and-build-governance.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-ANG-001` | Angular | Angular Architecture, TypeScript Strictness, and Reactivity | [STD-ANG-001](standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-ANG-002` | Angular | Angular Testing, Performance, and Bundle Budgets | [STD-ANG-002](standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-ANG-003` | Angular | Angular State Management, Reactive Forms, Routing Security, and Build Governance | [STD-ANG-003](standards/stacks/angular/STD-ANG-003-state-forms-security-and-build-governance.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-PG-001` | PostgreSQL | PostgreSQL Schema, Data Types, and Safe Migration Standards | [STD-PG-001](standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-PG-002` | PostgreSQL | PostgreSQL Indexing, Concurrency, Operations, Backup, and Security | [STD-PG-002](standards/stacks/database/postgresql/STD-PG-002-postgresql-indexing-concurrency-ops.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-MYSQL-001` | MySQL / MariaDB | MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards | [STD-MYSQL-001](standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-MYSQL-002` | MySQL / MariaDB | MySQL & MariaDB Indexing, InnoDB Concurrency, Operations, Backup, and Security | [STD-MYSQL-002](standards/stacks/database/mysql/STD-MYSQL-002-mysql-indexing-concurrency-ops.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-MSSQL-001` | SQL Server | SQL Server Schema, T-SQL, and Safe Migration Standards | [STD-MSSQL-001](standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-MSSQL-002` | SQL Server | SQL Server Indexing, T-SQL Procedures, Concurrency, Backup, and Security | [STD-MSSQL-002](standards/stacks/database/sqlserver/STD-MSSQL-002-sqlserver-indexing-procedures-ops.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-ORA-001` | Oracle | Oracle Database Schema, Bind Variables, and Safe Migration Standards | [STD-ORA-001](standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-ORA-002` | Oracle | Oracle Indexing, PL/SQL, Partitioning, Concurrency, Backup, and Security | [STD-ORA-002](standards/stacks/database/oracle/STD-ORA-002-oracle-indexing-plsql-ops.md) | Implemented (Pending Phase 3 Acceptance) |
 | `STD-UNITY-*` | Unity (C#) | *(Reserved namespace — excluded from active stacks)* | [standards/stacks/README.md](standards/stacks/README.md) | Deferred / Reserved |
 
 ## 4. AI Enablement, Workflows & Templates
@@ -69,7 +76,7 @@
 
 | Area | Path | Implementation Status |
 |---|---|---|
-| Profiles | [profiles/README.md](profiles/README.md) | Implemented (4 project-type bundles, Pending Phase 3 Acceptance) |
+| Profiles | [profiles/README.md](profiles/README.md) | Implemented (4 primary + 4 single-engine DB profiles, Pending Phase 3 Acceptance) |
 | AI Tool Adapters | [adapters/README.md](adapters/README.md) | Implemented (`agents-md`, `antigravity`, `claude`, Pending Phase 5 Acceptance) |
 | Executable Configs | [configs/README.md](configs/README.md) | Implemented (Java Checkstyle, Angular TS/ESLint, SQLFluff; Unity Deferred) |
 | JSON Schemas | [schemas/README.md](schemas/README.md) | Implemented (4 Draft 2020-12 schemas, Phase 1) |

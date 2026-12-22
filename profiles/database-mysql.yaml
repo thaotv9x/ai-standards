@@ -1,0 +1,33 @@
+name: database-mysql
+version: 1.0.0
+description: Engine-specific database schema and migration profile for MySQL (8.4/9.7 LTS) and MariaDB (10.11/11.4/11.8/12.3 LTS).
+stacks:
+  - mysql
+include:
+  core_domains:
+    - software-engineering
+    - database
+    - security
+    - testing
+  stacks:
+    - standards/stacks/database/mysql
+  skills:
+    - ai/skills/core/SKL-001-code-review.md
+    - ai/skills/core/SKL-003-security-audit.md
+    - ai/skills/stacks/SKL-008-database-migration-review.md
+  workflows:
+    - workflows/database-migration.md
+    - workflows/bugfix-and-rca.md
+    - workflows/release-readiness.md
+  templates:
+    - templates/adr-template.md
+    - templates/pr-template.md
+    - templates/code-review-checklist.md
+    - templates/test-plan-template.md
+  configs:
+    - configs/database/.sqlfluff
+    - configs/database/dialects/mysql.sqlfluff
+recommended_adapters:
+  - agents-md
+  - antigravity
+  - claude

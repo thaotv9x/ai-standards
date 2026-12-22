@@ -1,6 +1,6 @@
 name: database-schema-repo
 version: 1.0.0
-description: Database schema, migration, and SQL governance profile covering PostgreSQL, SQL Server, Oracle, and MySQL/MariaDB.
+description: Backward-compatible multi-engine database profile covering PostgreSQL, MySQL/MariaDB, SQL Server, and Oracle. For single-engine repos, prefer database-postgresql, database-mysql, database-sqlserver, or database-oracle.
 stacks:
   - postgresql
   - sqlserver
@@ -32,6 +32,10 @@ include:
     - templates/test-plan-template.md
   configs:
     - configs/database/.sqlfluff
+    - configs/database/dialects/postgres.sqlfluff
+    - configs/database/dialects/mysql.sqlfluff
+    - configs/database/dialects/tsql.sqlfluff
+    - configs/database/dialects/oracle.sqlfluff
 recommended_adapters:
   - agents-md
   - antigravity
