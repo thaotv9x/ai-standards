@@ -3,12 +3,15 @@
  * AI-Standards Automated Repository Validator
  *
  * Validates:
- * 1. JSON Schemas & executable configs (JSON / XML syntax).
+ * 1. JSON Schemas (Draft 2020-12) & executable configs (JSON / XML syntax).
  * 2. Every Core & Stack Standard document frontmatter against schemas/standard.schema.json.
  * 3. Every AI Skill frontmatter against schemas/skill.schema.json + referenced Standard IDs.
- * 4. Bidirectional parity with governance/standard-id-registry.yaml (standards, skills, workflows, ADRs).
- * 5. Every project profile under profiles/*.yaml against schemas/profile.schema.json + path existence.
- * 6. All relative internal Markdown links across the repository.
+ * 4. Every Canonical AI Agent frontmatter against schemas/agent.schema.json + permission/read-only boundaries + referenced Standard/Skill IDs.
+ * 5. Every SDLC Workflow frontmatter against schemas/workflow.schema.json + referenced Agent/Standard/Skill IDs + max_repair_attempts <= 2.
+ * 6. MCP & Model capability policies + evaluation benchmark JSON files.
+ * 7. Bidirectional parity with governance/standard-id-registry.yaml (standards, agents, skills, workflows, ADRs).
+ * 8. Every project profile under profiles/*.yaml against schemas/profile.schema.json + path existence.
+ * 9. All relative internal Markdown links across the repository.
  *
  * Zero external dependencies — requires Node.js 18+.
  */
@@ -72,6 +75,11 @@ function validateAgainstSimpleSchema(obj, schema, contextLabel) {
     const def = props[key];
     if (!def || val === undefined || val === null) continue;
 
+    if ('const' in def && JSON.stringify(val) !== JSON.stringify(def.const)) {
+      fail(`${contextLabel}.${key}: expected const ${JSON.stringify(def.const)}, got ${JSON.stringify(val)}.`);
+      continue;
+    }
+
     if (def.type === 'string') {
       if (typeof val !== 'string') {
         fail(`${contextLabel}.${key}: expected string, got ${typeof val}.`);
@@ -89,6 +97,21 @@ function validateAgainstSimpleSchema(obj, schema, contextLabel) {
       if (def.pattern && !new RegExp(def.pattern).test(val)) {
         fail(`${contextLabel}.${key}: value "${val}" does not match pattern ${def.pattern}.`);
       }
+    } else if (def.type === 'boolean') {
+      if (typeof val !== 'boolean') {
+        fail(`${contextLabel}.${key}: expected boolean, got ${typeof val}.`);
+      }
+    } else if (def.type === 'integer') {
+      if (typeof val !== 'number' || !Number.isInteger(val)) {
+        fail(`${contextLabel}.${key}: expected integer, got ${typeof val}.`);
+        continue;
+      }
+      if (def.minimum !== undefined && val < def.minimum) {
+        fail(`${contextLabel}.${key}: value ${val} < minimum ${def.minimum}.`);
+      }
+      if (def.maximum !== undefined && val > def.maximum) {
+        fail(`${contextLabel}.${key}: value ${val} > maximum ${def.maximum}.`);
+      }
     } else if (def.type === 'array') {
       if (!Array.isArray(val)) {
         fail(`${contextLabel}.${key}: expected array.`);
@@ -97,12 +120,17 @@ function validateAgainstSimpleSchema(obj, schema, contextLabel) {
       if (def.minItems && val.length < def.minItems) {
         fail(`${contextLabel}.${key}: requires at least ${def.minItems} item(s).`);
       }
-      if (def.uniqueItems && new Set(val).size !== val.length) {
+      if (def.maxItems !== undefined && val.length > def.maxItems) {
+        fail(`${contextLabel}.${key}: exceeds maxItems ${def.maxItems}.`);
+      }
+      if (def.uniqueItems && new Set(val.map((x) => JSON.stringify(x))).size !== val.length) {
         fail(`${contextLabel}.${key}: duplicate items found.`);
       }
       if (def.items) {
-        for (const item of val) {
-          if (def.items.type === 'string' && typeof item !== 'string') {
+        val.forEach((item, idx) => {
+          if (def.items.type === 'object') {
+            validateAgainstSimpleSchema(item, def.items, `${contextLabel}.${key}[${idx}]`);
+          } else if (def.items.type === 'string' && typeof item !== 'string') {
             fail(`${contextLabel}.${key}: array item expected string.`);
           } else if (typeof item === 'string') {
             if (def.items.enum && !def.items.enum.includes(item)) {
@@ -112,7 +140,7 @@ function validateAgainstSimpleSchema(obj, schema, contextLabel) {
               fail(`${contextLabel}.${key}: item "${item}" fails pattern ${def.items.pattern}.`);
             }
           }
-        }
+        });
       }
     } else if (def.type === 'object') {
       validateAgainstSimpleSchema(val, def, `${contextLabel}.${key}`);
@@ -125,7 +153,11 @@ const schemaDir = path.join(REPO_ROOT, 'schemas');
 const schemas = {};
 for (const file of walkFiles(schemaDir, (_, name) => name.endsWith('.json'))) {
   try {
-    schemas[path.basename(file)] = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (parsed.$schema !== 'https://json-schema.org/draft/2020-12/schema') {
+      fail(`${path.basename(file)}: $schema must target JSON Schema Draft 2020-12.`);
+    }
+    schemas[path.basename(file)] = parsed;
   } catch (err) {
     fail(`Invalid JSON schema ${path.basename(file)}: ${err.message}`);
   }
@@ -199,7 +231,6 @@ for (const file of standardFiles) {
     }
   }
 
-  // Objective PASS/FAIL Acceptance Criteria check across all Core & Stack standards
   if (!raw.includes('Acceptance Criteria') || !raw.includes('**PASS:**') || !raw.includes('**FAIL:**')) {
     fail(`${rel}: missing objective Acceptance Criteria with **PASS:** and **FAIL:** conditions.`);
   }
@@ -269,7 +300,144 @@ for (const file of skillFiles) {
   }
 }
 
-// 5. Verify bidirectional registry parity
+// 5. Validate all Canonical AI Agents
+const agentSchema = schemas['agent.schema.json'];
+const agentFiles = walkFiles(path.join(REPO_ROOT, 'ai', 'agents'), (_, name) => /^AGT-.*\.md$/.test(name));
+const foundAgents = new Map();
+
+for (const file of agentFiles) {
+  const rel = toPosix(path.relative(REPO_ROOT, file));
+  const parsed = extractFrontmatter(fs.readFileSync(file, 'utf8'));
+  if (!parsed) {
+    fail(`${rel}: missing YAML frontmatter.`);
+    continue;
+  }
+  const fm = parsed.data;
+  validateAgainstSimpleSchema(fm, agentSchema, rel);
+
+  if (fm.id) {
+    if (foundAgents.has(fm.id)) {
+      fail(`Duplicate Agent ID "${fm.id}" in ${rel}.`);
+    }
+    foundAgents.set(fm.id, rel);
+  }
+
+  // Enforce strict role & permission separation
+  if (fm.role_type === 'reviewer') {
+    if (fm.permission_tier !== 'read-only' || fm.enable_write_tools !== false || fm.enable_subagent_tools !== false || (fm.allowed_write_paths || []).length > 0) {
+      fail(`${rel}: reviewer agent MUST be strictly read-only with enable_write_tools=false, enable_subagent_tools=false, and allowed_write_paths=[].`);
+    }
+  }
+  if (fm.role_type === 'orchestrator') {
+    if (fm.permission_tier !== 'read-only' || fm.enable_write_tools !== false || fm.enable_subagent_tools !== true || (fm.allowed_write_paths || []).length > 0) {
+      fail(`${rel}: orchestrator agent MUST have permission_tier=read-only, enable_write_tools=false, enable_subagent_tools=true, and allowed_write_paths=[].`);
+    }
+  }
+  if (fm.permission_tier === 'read-only') {
+    if (fm.enable_write_tools !== false || (fm.allowed_write_paths || []).length > 0) {
+      fail(`${rel}: read-only agent MUST set enable_write_tools=false and allowed_write_paths=[].`);
+    }
+  }
+
+  for (const ref of fm.standards_bound || []) {
+    if (!foundStandards.has(ref)) {
+      fail(`${rel}: standards_bound contains unknown Standard ID "${ref}".`);
+    }
+  }
+  for (const sk of fm.skills_bound || []) {
+    if (!foundSkills.has(sk)) {
+      fail(`${rel}: skills_bound contains unknown Skill ID "${sk}".`);
+    }
+  }
+}
+
+// 6. Validate all SDLC Workflows
+const workflowSchema = schemas['workflow.schema.json'];
+const workflowFiles = walkFiles(path.join(REPO_ROOT, 'workflows'), (_, name) => name.endsWith('.md') && name !== 'README.md');
+const foundWorkflows = new Map();
+
+for (const file of workflowFiles) {
+  const rel = toPosix(path.relative(REPO_ROOT, file));
+  const parsed = extractFrontmatter(fs.readFileSync(file, 'utf8'));
+  if (!parsed) {
+    fail(`${rel}: missing YAML frontmatter.`);
+    continue;
+  }
+  const fm = parsed.data;
+  validateAgainstSimpleSchema(fm, workflowSchema, rel);
+
+  if (fm.id) {
+    if (foundWorkflows.has(fm.id)) {
+      fail(`Duplicate Workflow ID "${fm.id}" in ${rel}.`);
+    }
+    foundWorkflows.set(fm.id, rel);
+  }
+
+  if (fm.orchestrator && !foundAgents.has(fm.orchestrator)) {
+    fail(`${rel}: orchestrator "${fm.orchestrator}" is not a registered Agent ID.`);
+  }
+  for (const agt of fm.agents_involved || []) {
+    if (!foundAgents.has(agt)) {
+      fail(`${rel}: agents_involved contains unknown Agent ID "${agt}".`);
+    }
+  }
+  for (const std of fm.standards_referenced || []) {
+    if (!foundStandards.has(std)) {
+      fail(`${rel}: standards_referenced contains unknown Standard ID "${std}".`);
+    }
+  }
+  for (const sk of fm.skills_referenced || []) {
+    if (!foundSkills.has(sk)) {
+      fail(`${rel}: skills_referenced contains unknown Skill ID "${sk}".`);
+    }
+  }
+}
+
+// 7. Validate MCP Policy, Model Policy, and Evaluation Benchmark Fixtures
+const mcpPolicyPath = path.join(REPO_ROOT, 'ai', 'mcp', 'tool-permission-policy.yaml');
+if (fs.existsSync(mcpPolicyPath)) {
+  const mcpPolicy = parseYaml(fs.readFileSync(mcpPolicyPath, 'utf8'));
+  validateAgainstSimpleSchema(mcpPolicy, schemas['mcp-policy.schema.json'], 'ai/mcp/tool-permission-policy.yaml');
+  for (const cat of mcpPolicy.categories || []) {
+    for (const agt of [...(cat.read_agents || []), ...(cat.write_agents || [])]) {
+      if (!foundAgents.has(agt)) {
+        fail(`ai/mcp/tool-permission-policy.yaml (${cat.category}): unknown Agent ID "${agt}".`);
+      }
+    }
+  }
+}
+
+const modelPolicyPath = path.join(REPO_ROOT, 'ai', 'models', 'model-capability-policy.yaml');
+if (fs.existsSync(modelPolicyPath)) {
+  try {
+    const modelPolicy = parseYaml(fs.readFileSync(modelPolicyPath, 'utf8'));
+    const highTier = modelPolicy?.tiers?.['tier-reasoning-high'];
+    if (!highTier || highTier.allow_downgrade_on_quota_exhaustion !== false) {
+      fail('ai/models/model-capability-policy.yaml: tier-reasoning-high MUST set allow_downgrade_on_quota_exhaustion=false.');
+    }
+    for (const [tierName, tierCfg] of Object.entries(modelPolicy?.tiers || {})) {
+      for (const agt of tierCfg.assigned_agents || []) {
+        if (!foundAgents.has(agt)) {
+          fail(`ai/models/model-capability-policy.yaml (${tierName}): unknown Agent ID "${agt}".`);
+        }
+      }
+    }
+  } catch (err) {
+    fail(`Invalid YAML in ai/models/model-capability-policy.yaml: ${err.message}`);
+  }
+}
+
+const benchmarkDir = path.join(REPO_ROOT, 'ai', 'evaluation', 'benchmarks');
+const benchmarkFiles = walkFiles(benchmarkDir, (_, name) => name.endsWith('.json'));
+for (const file of benchmarkFiles) {
+  try {
+    JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    fail(`Invalid JSON in ${toPosix(path.relative(REPO_ROOT, file))}: ${err.message}`);
+  }
+}
+
+// 8. Verify bidirectional registry parity
 function checkRegistryGroup(regEntries, diskMap, label) {
   const regMap = new Map();
   for (const item of regEntries || []) {
@@ -291,18 +459,9 @@ function checkRegistryGroup(regEntries, diskMap, label) {
 }
 
 checkRegistryGroup(registry.allocated?.standards, foundStandards, 'standard');
+checkRegistryGroup(registry.allocated?.agents, foundAgents, 'agent');
 checkRegistryGroup(registry.allocated?.skills, foundSkills, 'skill');
-
-const workflowFiles = walkFiles(path.join(REPO_ROOT, 'workflows'), (_, name) => name.endsWith('.md') && name !== 'README.md');
-const regWorkflows = registry.allocated?.workflows || [];
-for (const wf of regWorkflows) {
-  if (!fs.existsSync(path.join(REPO_ROOT, wf.path))) {
-    fail(`Registry workflow ${wf.id} missing on disk: ${wf.path}`);
-  }
-}
-if (workflowFiles.length !== regWorkflows.length) {
-  fail(`Workflow count mismatch: disk=${workflowFiles.length} vs registry=${regWorkflows.length}.`);
-}
+checkRegistryGroup(registry.allocated?.workflows, foundWorkflows, 'workflow');
 
 for (const adr of registry.allocated?.adrs || []) {
   if (!fs.existsSync(path.join(REPO_ROOT, adr.path))) {
@@ -310,7 +469,7 @@ for (const adr of registry.allocated?.adrs || []) {
   }
 }
 
-// 6. Validate all Profiles
+// 9. Validate all Profiles
 const profileSchema = schemas['profile.schema.json'];
 const profileFiles = walkFiles(path.join(REPO_ROOT, 'profiles'), (_, name) => name.endsWith('.yaml'));
 for (const file of profileFiles) {
@@ -323,7 +482,7 @@ for (const file of profileFiles) {
     const domainDir = path.join(REPO_ROOT, 'standards', 'core', domain);
     if (!fs.existsSync(domainDir)) fail(`${rel}: missing core_domain directory ${domain}`);
   }
-  for (const listKey of ['stacks', 'skills', 'workflows', 'templates', 'configs']) {
+  for (const listKey of ['stacks', 'agents', 'skills', 'workflows', 'templates', 'configs']) {
     for (const p of inc[listKey] || []) {
       if (!fs.existsSync(path.join(REPO_ROOT, p))) {
         fail(`${rel}: include.${listKey} references missing path "${p}"`);
@@ -332,7 +491,7 @@ for (const file of profileFiles) {
   }
 }
 
-// 7. Validate internal relative Markdown links
+// 10. Validate internal relative Markdown links
 const mdFiles = walkFiles(REPO_ROOT, (_, name) => name.endsWith('.md'));
 const linkRegex = /\[[^\]]+\]\(([^)#\s]+)(?:#[^)\s]+)?\)/g;
 for (const file of mdFiles) {
@@ -353,8 +512,10 @@ for (const file of mdFiles) {
 console.log('AI-Standards Validation Summary');
 console.log(`- JSON Schemas: ${Object.keys(schemas).length}`);
 console.log(`- Standards:    ${foundStandards.size} (${coreIds.size} core, ${stackExtends.size} stack)`);
+console.log(`- AI Agents:    ${foundAgents.size}`);
 console.log(`- AI Skills:    ${foundSkills.size}`);
-console.log(`- Workflows:    ${workflowFiles.length}`);
+console.log(`- Workflows:    ${foundWorkflows.size}`);
+console.log(`- Benchmarks:   ${benchmarkFiles.length}`);
 console.log(`- Profiles:     ${profileFiles.length}`);
 console.log(`- Markdown:     ${mdFiles.length} files link-checked`);
 

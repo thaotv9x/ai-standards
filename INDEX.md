@@ -2,17 +2,17 @@
 
 > **Progressive Disclosure Entry Point:** Use this index to locate only the documents relevant to your current task. Do not load unrelated technology stacks into context.
 >
-> **Governance Note:** Phase 1 (Foundation & Governance) and Phase 2 (16 Core Standards & Templates) are accepted and merged on `main`. Phase 3 Technology Stack Standards (15 overlays across 6 technology groups; Unity deferred) are implemented on `phase3/technologystandards` pending formal human acceptance. Phase 4–6 artifacts remain pending their respective formal phase acceptances.
+> **Governance Note:** Phase 1 (Foundation & Governance), Phase 2 (16 Core Standards & Templates), and Phase 3 (15 Technology Stack Standards across 6 active technology groups; Unity deferred, with documented SQLFluff AM04 runtime deferral) are formally accepted and merged on `main`. Phase 4 (8 AI Agents, 11 Skills, 7 Workflows, Orchestration/Model/MCP Policies, Evaluation Benchmarks, and Adapters v2.0.0) is implemented on `phase4/ai-agents-workflows` pending formal human acceptance. Phase 5–6 artifacts remain pending their respective formal phase acceptances.
 
 ## 1. Governance & Authoring
 
 | Topic | Path | When to Read |
 |---|---|---|
 | Onboarding & Pilot Guide | [docs/onboarding-and-pilot-guide.md](docs/onboarding-and-pilot-guide.md) | Adopting `AI-Standards` in a downstream project |
-| Authoring Guide | [governance/authoring-guide.md](governance/authoring-guide.md) | Creating or editing any standard document |
+| Authoring Guide | [governance/authoring-guide.md](governance/authoring-guide.md) | Creating or editing any standard, agent, skill, or workflow document |
 | Versioning Policy | [governance/versioning-policy.md](governance/versioning-policy.md) | Determining SemVer bump, deprecation, or migration rules |
 | Contribution & Approval | [governance/contribution-and-approval.md](governance/contribution-and-approval.md) | Opening a PR, RFC, or reviewing standard changes |
-| Standard ID Registry | [governance/standard-id-registry.yaml](governance/standard-id-registry.yaml) | Assigning or verifying unique Standard IDs |
+| Standard ID Registry | [governance/standard-id-registry.yaml](governance/standard-id-registry.yaml) | Assigning or verifying unique IDs (`STD-*`, `AGT-*`, `SKL-*`, `WF-*`) |
 | Architectural Decisions | [governance/adrs/README.md](governance/adrs/README.md) | Understanding why system design choices were made |
 | Change Proposals (RFCs) | [governance/rfcs/README.md](governance/rfcs/README.md) | Proposing or reviewing MAJOR/cross-cutting changes |
 
@@ -41,43 +41,47 @@
 
 ## 3. Technology Stack Overlays
 
-> *Phase 3 deliverables — 15 Stack Standards across 6 active technology groups (Unity deferred), governed by [VERSION-POLICY.md](standards/stacks/VERSION-POLICY.md); pending formal Phase 3 acceptance.*
+> *Phase 3 deliverables — 15 Stack Standards across 6 active technology groups (Unity deferred), governed by [VERSION-POLICY.md](standards/stacks/VERSION-POLICY.md); accepted and merged on `main` (with documented SQLFluff AM04 runtime deferral).*
 
 | ID | Stack | Title | Path | Doc Status |
 |---|---|---|---|---|
-| `STD-JAVA-001` | Java Spring Boot | Java and Spring Boot Architecture and Coding Conventions | [STD-JAVA-001](standards/stacks/java-spring-boot/STD-JAVA-001-spring-boot-architecture-and-conventions.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-JAVA-002` | Java Spring Boot | Spring Data JPA, Transactions, and Testing Standards | [STD-JAVA-002](standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-JAVA-003` | Java Spring Boot | Spring Security, Authentication, Authorization, and Audit Integration | [STD-JAVA-003](standards/stacks/java-spring-boot/STD-JAVA-003-spring-security-authn-authz-and-audit.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-JAVA-004` | Java Spring Boot | Java Concurrency, Async Execution, JDBC Performance, and Build Governance | [STD-JAVA-004](standards/stacks/java-spring-boot/STD-JAVA-004-concurrency-jdbc-and-build-governance.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-ANG-001` | Angular | Angular Architecture, TypeScript Strictness, and Reactivity | [STD-ANG-001](standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-ANG-002` | Angular | Angular Testing, Performance, and Bundle Budgets | [STD-ANG-002](standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-ANG-003` | Angular | Angular State Management, Reactive Forms, Routing Security, and Build Governance | [STD-ANG-003](standards/stacks/angular/STD-ANG-003-state-forms-security-and-build-governance.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-PG-001` | PostgreSQL | PostgreSQL Schema, Data Types, and Safe Migration Standards | [STD-PG-001](standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-PG-002` | PostgreSQL | PostgreSQL Indexing, Concurrency, Operations, Backup, and Security | [STD-PG-002](standards/stacks/database/postgresql/STD-PG-002-postgresql-indexing-concurrency-ops.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-MYSQL-001` | MySQL / MariaDB | MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards | [STD-MYSQL-001](standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-MYSQL-002` | MySQL / MariaDB | MySQL & MariaDB Indexing, InnoDB Concurrency, Operations, Backup, and Security | [STD-MYSQL-002](standards/stacks/database/mysql/STD-MYSQL-002-mysql-indexing-concurrency-ops.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-MSSQL-001` | SQL Server | SQL Server Schema, T-SQL, and Safe Migration Standards | [STD-MSSQL-001](standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-MSSQL-002` | SQL Server | SQL Server Indexing, T-SQL Procedures, Concurrency, Backup, and Security | [STD-MSSQL-002](standards/stacks/database/sqlserver/STD-MSSQL-002-sqlserver-indexing-procedures-ops.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-ORA-001` | Oracle | Oracle Database Schema, Bind Variables, and Safe Migration Standards | [STD-ORA-001](standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md) | Implemented (Pending Phase 3 Acceptance) |
-| `STD-ORA-002` | Oracle | Oracle Indexing, PL/SQL, Partitioning, Concurrency, Backup, and Security | [STD-ORA-002](standards/stacks/database/oracle/STD-ORA-002-oracle-indexing-plsql-ops.md) | Implemented (Pending Phase 3 Acceptance) |
+| `STD-JAVA-001` | Java Spring Boot | Java and Spring Boot Architecture and Coding Conventions | [STD-JAVA-001](standards/stacks/java-spring-boot/STD-JAVA-001-spring-boot-architecture-and-conventions.md) | Accepted (Phase 3) |
+| `STD-JAVA-002` | Java Spring Boot | Spring Data JPA, Transactions, and Testing Standards | [STD-JAVA-002](standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md) | Accepted (Phase 3) |
+| `STD-JAVA-003` | Java Spring Boot | Spring Security, Authentication, Authorization, and Audit Integration | [STD-JAVA-003](standards/stacks/java-spring-boot/STD-JAVA-003-spring-security-authn-authz-and-audit.md) | Accepted (Phase 3) |
+| `STD-JAVA-004` | Java Spring Boot | Java Concurrency, Async Execution, JDBC Performance, and Build Governance | [STD-JAVA-004](standards/stacks/java-spring-boot/STD-JAVA-004-concurrency-jdbc-and-build-governance.md) | Accepted (Phase 3) |
+| `STD-ANG-001` | Angular | Angular Architecture, TypeScript Strictness, and Reactivity | [STD-ANG-001](standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md) | Accepted (Phase 3) |
+| `STD-ANG-002` | Angular | Angular Testing, Performance, and Bundle Budgets | [STD-ANG-002](standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md) | Accepted (Phase 3) |
+| `STD-ANG-003` | Angular | Angular State Management, Reactive Forms, Routing Security, and Build Governance | [STD-ANG-003](standards/stacks/angular/STD-ANG-003-state-forms-security-and-build-governance.md) | Accepted (Phase 3) |
+| `STD-PG-001` | PostgreSQL | PostgreSQL Schema, Data Types, and Safe Migration Standards | [STD-PG-001](standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md) | Accepted (Phase 3) |
+| `STD-PG-002` | PostgreSQL | PostgreSQL Indexing, Concurrency, Operations, Backup, and Security | [STD-PG-002](standards/stacks/database/postgresql/STD-PG-002-postgresql-indexing-concurrency-ops.md) | Accepted (Phase 3) |
+| `STD-MYSQL-001` | MySQL / MariaDB | MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards | [STD-MYSQL-001](standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md) | Accepted (Phase 3) |
+| `STD-MYSQL-002` | MySQL / MariaDB | MySQL & MariaDB Indexing, InnoDB Concurrency, Operations, Backup, and Security | [STD-MYSQL-002](standards/stacks/database/mysql/STD-MYSQL-002-mysql-indexing-concurrency-ops.md) | Accepted (Phase 3) |
+| `STD-MSSQL-001` | SQL Server | SQL Server Schema, T-SQL, and Safe Migration Standards | [STD-MSSQL-001](standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md) | Accepted (Phase 3) |
+| `STD-MSSQL-002` | SQL Server | SQL Server Indexing, T-SQL Procedures, Concurrency, Backup, and Security | [STD-MSSQL-002](standards/stacks/database/sqlserver/STD-MSSQL-002-sqlserver-indexing-procedures-ops.md) | Accepted (Phase 3) |
+| `STD-ORA-001` | Oracle | Oracle Database Schema, Bind Variables, and Safe Migration Standards | [STD-ORA-001](standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md) | Accepted (Phase 3) |
+| `STD-ORA-002` | Oracle | Oracle Indexing, PL/SQL, Partitioning, Concurrency, Backup, and Security | [STD-ORA-002](standards/stacks/database/oracle/STD-ORA-002-oracle-indexing-plsql-ops.md) | Accepted (Phase 3) |
 | `STD-UNITY-*` | Unity (C#) | *(Reserved namespace — excluded from active stacks)* | [standards/stacks/README.md](standards/stacks/README.md) | Deferred / Reserved |
 
-## 4. AI Enablement, Workflows & Templates
+## 4. AI Enablement, Orchestration, Workflows & Templates
 
 | Area | Path | Implementation Status |
 |---|---|---|
-| AI Operating Principles | [ai/principles/ai-operating-principles.md](ai/principles/ai-operating-principles.md) | Implemented (Pending Phase 4 Acceptance) |
-| AI Skills (Model-Agnostic) | [ai/skills/README.md](ai/skills/README.md) | Implemented (`SKL-001..008`, Pending Phase 4 Acceptance) |
-| AI Agents (Blueprints only) | [ai/agents/README.md](ai/agents/README.md) | Deferred (No AI Agents created) |
-| SDLC Workflows | [workflows/README.md](workflows/README.md) | Implemented (`WF-001..005`, Pending Phase 4 Acceptance) |
-| Templates | [templates/README.md](templates/README.md) | Implemented (9 templates; Phase 1 base + Phase 2/5/6 additions) |
+| AI Operating Principles | [ai/principles/ai-operating-principles.md](ai/principles/ai-operating-principles.md) | Implemented (5-level Instruction Hierarchy, Pending Phase 4 Acceptance) |
+| Canonical AI Agents | [ai/agents/README.md](ai/agents/README.md) | Implemented (`AGT-001..008`, Pending Phase 4 Acceptance) |
+| AI Skills (Model-Agnostic) | [ai/skills/README.md](ai/skills/README.md) | Implemented (`SKL-001..011`, Pending Phase 4 Acceptance) |
+| Multi-Agent Orchestration | [ai/orchestration/README.md](ai/orchestration/README.md) | Implemented (Task/Result Envelopes & HITL Gates, Pending Phase 4 Acceptance) |
+| Model Capability Policy | [ai/models/README.md](ai/models/README.md) | Implemented (3 abstract tiers & safe fallback policy, Pending Phase 4 Acceptance) |
+| MCP & Tool Permission Policy | [ai/mcp/README.md](ai/mcp/README.md) | Implemented (Default-deny & runtime enforcement matrix, Pending Phase 4 Acceptance) |
+| AI Evaluation & Benchmarks | [ai/evaluation/README.md](ai/evaluation/README.md) | Implemented (Golden fixtures, finite PI corpus, envelope tests, Pending Phase 4 Acceptance) |
+| SDLC Workflows | [workflows/README.md](workflows/README.md) | Implemented (`WF-001..007`, Pending Phase 4 Acceptance) |
+| Templates | [templates/README.md](templates/README.md) | Implemented (12 templates: 9 Phase 1–2 + 3 Phase 4 templates) |
 
 ## 5. Packaging, Schemas & Tooling
 
 | Area | Path | Implementation Status |
 |---|---|---|
-| Profiles | [profiles/README.md](profiles/README.md) | Implemented (4 primary + 4 single-engine DB profiles, Pending Phase 3 Acceptance) |
-| AI Tool Adapters | [adapters/README.md](adapters/README.md) | Implemented (`agents-md`, `antigravity`, `claude`, Pending Phase 5 Acceptance) |
-| Executable Configs | [configs/README.md](configs/README.md) | Implemented (Java Checkstyle, Angular TS/ESLint, SQLFluff; Unity Deferred) |
-| JSON Schemas | [schemas/README.md](schemas/README.md) | Implemented (4 Draft 2020-12 schemas, Phase 1) |
-| Automation Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo.mjs`, `sync-standards.mjs`, GitHub Actions CI, Pending Phase 5 Acceptance) |
+| Profiles | [profiles/README.md](profiles/README.md) | Implemented (8 profiles synced with Agents, Skills, Workflows; Pending Phase 4 Acceptance) |
+| AI Tool Adapters | [adapters/README.md](adapters/README.md) | Implemented v2.0.0 (`agents-md`, `antigravity`, `claude` with Agent projections; Pending Phase 4 Acceptance) |
+| Executable Configs | [configs/README.md](configs/README.md) | Accepted Phase 3 (Java Checkstyle, Angular TS/ESLint, SQLFluff with AM04 runtime deferral; Unity Deferred) |
+| JSON Schemas | [schemas/README.md](schemas/README.md) | Implemented (8 Draft 2020-12 schemas: 4 Phase 1 + 4 Phase 4) |
+| Automation Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo.mjs`, `test-phase4-contracts.mjs`, `sync-standards.mjs`; Pending Phase 4/5 Acceptance) |

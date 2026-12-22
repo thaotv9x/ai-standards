@@ -76,6 +76,13 @@
             "type": "string"
           }
         },
+        "agents": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
         "skills": {
           "type": "array",
           "uniqueItems": true,

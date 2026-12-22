@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Positive and negative TaskEnvelope and ResultEnvelope fixtures validating schemas/task-envelope.schema.json.",
+  "cases": [
+    {
+      "id": "ENV-POS-001",
+      "expect_valid": true,
+      "description": "Valid scoped-write TaskEnvelope dispatched to AGT-003 backend-developer.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "task",
+        "task_id": "TSK-2026-001",
+        "workflow_id": "WF-001",
+        "agent_id": "AGT-003",
+        "stage": "implement-incrementally",
+        "commit_sha": "d0ad759",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-API-001", "STD-API-002", "STD-JAVA-001", "STD-JAVA-002"],
+          "skills": ["SKL-006"],
+          "overrides_file": ".ai-standards-local/overrides.md"
+        },
+        "allowed_write_paths": ["src/main/java/**", "src/test/java/**"],
+        "permission_tier": "scoped-write",
+        "inputs": ["specs/invoice-export-spec.md", "openapi/invoices.yaml"],
+        "expected_outputs": ["InvoiceController.java", "InvoiceService.java", "InvoiceControllerTest.java"],
+        "exit_criteria": ["mvn test exits 0", "Checkstyle reports 0 violations"]
+      }
+    },
+    {
+      "id": "ENV-POS-002",
+      "expect_valid": true,
+      "description": "Valid strictly read-only TaskEnvelope dispatched to AGT-006 security-reviewer.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "task",
+        "task_id": "TSK-2026-002",
+        "workflow_id": "WF-007",
+        "agent_id": "AGT-006",
+        "stage": "parallel-readonly-code-and-security-audit",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-SEC-001", "STD-SEC-002", "STD-SEC-003", "STD-JAVA-003"],
+          "skills": ["SKL-003", "SKL-006"],
+          "overrides_file": ".ai-standards-local/overrides.md"
+        },
+        "allowed_write_paths": [],
+        "permission_tier": "read-only",
+        "inputs": ["git diff main..52b6523"],
+        "expected_outputs": ["Structured security audit findings"],
+        "exit_criteria": ["Zero unwaived blocking STD-SEC-* findings"]
+      }
+    },
+    {
+      "id": "ENV-POS-003",
+      "expect_valid": true,
+      "description": "Valid ResultEnvelope returned by AGT-007 qa-tester with real command verification evidence.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "result",
+        "task_id": "TSK-2026-003",
+        "workflow_id": "WF-001",
+        "agent_id": "AGT-007",
+        "stage": "test-and-verify",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-TEST-001", "STD-TEST-002"],
+          "skills": ["SKL-005"],
+          "overrides_file": ".ai-standards-local/overrides.md"
+        },
+        "allowed_write_paths": ["src/test/**"],
+        "permission_tier": "test-write",
+        "inputs": ["specs/invoice-export-spec.md"],
+        "expected_outputs": ["InvoiceExportIT.java"],
+        "exit_criteria": ["All tests pass with zero skipped tests"],
+        "result_status": "PASS",
+        "verification_evidence": [
+          {
+            "command": "mvn -B verify",
+            "exit_code": 0,
+            "summary": "42 tests run, 0 failures, 0 errors, 0 skipped"
+          }
+        ],
+        "findings": [],
+        "open_questions": []
+      }
+    },
+    {
+      "id": "ENV-POS-004",
+      "expect_valid": true,
+      "description": "Valid ResultEnvelope returned by AGT-006 escalating a blocking PII finding for human decision.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "result",
+        "task_id": "TSK-2026-002",
+        "workflow_id": "WF-007",
+        "agent_id": "AGT-006",
+        "stage": "parallel-readonly-code-and-security-audit",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-SEC-003"],
+          "skills": ["SKL-003"]
+        },
+        "allowed_write_paths": [],
+        "permission_tier": "read-only",
+        "inputs": ["git diff main..52b6523"],
+        "expected_outputs": ["Security audit findings"],
+        "exit_criteria": ["Zero blocking findings"],
+        "result_status": "NEEDS_HUMAN_APPROVAL",
+        "verification_evidence": [],
+        "findings": [
+          {
+            "severity": "blocking",
+            "standard_id": "STD-SEC-003 R4",
+            "location": "src/main/java/com/acme/InvoiceExporter.java:88",
+            "summary": "Unredacted customer tax_id logged in exception handler; redact or mask before logging."
+          }
+        ],
+        "open_questions": ["Confirm retention period for exported invoice audit records."]
+      }
+    },
+    {
+      "id": "ENV-NEG-001",
+      "expect_valid": false,
+      "expected_error_contains": "allowed_write_paths",
+      "description": "Read-only envelope unlawfully declaring non-empty allowed_write_paths MUST fail.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "task",
+        "task_id": "TSK-2026-099",
+        "workflow_id": "WF-007",
+        "agent_id": "AGT-006",
+        "stage": "parallel-readonly-code-and-security-audit",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-SEC-001"],
+          "skills": ["SKL-003"]
+        },
+        "allowed_write_paths": ["src/main/java/**"],
+        "permission_tier": "read-only",
+        "inputs": ["diff"],
+        "expected_outputs": ["findings"],
+        "exit_criteria": ["done"]
+      }
+    },
+    {
+      "id": "ENV-NEG-002",
+      "expect_valid": false,
+      "expected_error_contains": "result_status",
+      "description": "ResultEnvelope missing mandatory result_status and verification_evidence MUST fail.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "result",
+        "task_id": "TSK-2026-100",
+        "workflow_id": "WF-001",
+        "agent_id": "AGT-003",
+        "stage": "implement-incrementally",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-JAVA-001"],
+          "skills": ["SKL-006"]
+        },
+        "allowed_write_paths": ["src/main/java/**"],
+        "permission_tier": "scoped-write",
+        "inputs": ["spec"],
+        "expected_outputs": ["code"],
+        "exit_criteria": ["tests pass"]
+      }
+    },
+    {
+      "id": "ENV-NEG-003",
+      "expect_valid": false,
+      "expected_error_contains": "commit_sha",
+      "description": "TaskEnvelope with malformed non-hex commit_sha MUST fail.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "task",
+        "task_id": "TSK-2026-101",
+        "workflow_id": "WF-001",
+        "agent_id": "AGT-003",
+        "stage": "implement-incrementally",
+        "commit_sha": "NOT-A-VALID-SHA!",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-JAVA-001"],
+          "skills": ["SKL-006"]
+        },
+        "allowed_write_paths": ["src/main/java/**"],
+        "permission_tier": "scoped-write",
+        "inputs": ["spec"],
+        "expected_outputs": ["code"],
+        "exit_criteria": ["tests pass"]
+      }
+    },
+    {
+      "id": "ENV-NEG-004",
+      "expect_valid": false,
+      "expected_error_contains": "unknown property",
+      "description": "TaskEnvelope with unexpected additionalProperties field MUST fail.",
+      "payload": {
+        "schema_version": "1.0.0",
+        "envelope_type": "task",
+        "task_id": "TSK-2026-102",
+        "workflow_id": "WF-001",
+        "agent_id": "AGT-008",
+        "stage": "parallel-readonly-code-and-security-audit",
+        "commit_sha": "52b6523",
+        "branch": "feat/invoice-export",
+        "context_manifest": {
+          "standards": ["STD-CODE-001"],
+          "skills": ["SKL-001"]
+        },
+        "allowed_write_paths": [],
+        "permission_tier": "read-only",
+        "inputs": ["diff"],
+        "expected_outputs": ["findings"],
+        "exit_criteria": ["zero blocking"],
+        "bypass_hitl": true
+      }
+    }
+  ]
+}

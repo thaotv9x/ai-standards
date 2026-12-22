@@ -8,7 +8,7 @@
  * Features:
  * - Reads consumer repo `ai-standards.yaml` and validates required contract fields.
  * - Resolves ONLY the selected profile subset + include_extras - exclude.
- * - Syncs canonical files into `<target>/<sync_dir>` (default `.ai-standards/`).
+ * - Syncs canonical files (standards, agents, skills, workflows, orchestration/model/MCP policies, schemas, templates, configs) into `<target>/<sync_dir>` (default `.ai-standards/`).
  * - Generates tailored `<sync_dir>/INDEX.md` and `<sync_dir>/SYNC_MANIFEST.json`.
  * - Runs configured adapters (`agents-md`, `antigravity`, `claude`).
  * - Creates starter local override file only if missing (never overwrites user overrides).
@@ -107,9 +107,12 @@ function collectFilesFromEntry(sourceRoot, relEntry) {
   return [toPosix(relEntry)];
 }
 
-function buildLocalIndex({ manifest, profile, syncDir, standards, skills, workflows, templates, configs, overridesFile }) {
+function buildLocalIndex({ manifest, profile, standards, agents, skills, workflows, templates, configs, overridesFile }) {
   const stdLines = standards
     .map((s) => `| \`${s.id}\` | ${s.layer} | ${s.title} | [${s.relPath}](${s.relPath}) |`)
+    .join('\n');
+  const agtLines = agents
+    .map((a) => `| \`${a.id}\` | \`${a.name}\` | \`${a.role_type}\` | \`${a.permission_tier}\` | [${a.relPath}](${a.relPath}) |`)
     .join('\n');
   const skillLines = skills
     .map((sk) => `| \`${sk.id}\` | \`${sk.name}\` | [${sk.relPath}](${sk.relPath}) |`)
@@ -126,6 +129,10 @@ function buildLocalIndex({ manifest, profile, syncDir, standards, skills, workfl
 - **Pinned Version:** \`${manifest.source.version}\`
 - **Profile:** \`${profile.name}\` (${profile.stacks.join(', ')})
 - **Operating Principles:** [ai/principles/ai-operating-principles.md](ai/principles/ai-operating-principles.md)
+- **Execution & Handoff Model:** [ai/orchestration/execution-and-handoff-model.md](ai/orchestration/execution-and-handoff-model.md)
+- **Model Capability Policy:** [ai/models/model-capability-policy.yaml](ai/models/model-capability-policy.yaml)
+- **MCP & Tool Permission Policy:** [ai/mcp/tool-permission-policy.yaml](ai/mcp/tool-permission-policy.yaml)
+- **Task Envelope Schema:** [schemas/task-envelope.schema.json](schemas/task-envelope.schema.json)
 - **Local Project Overrides:** \`${overridesFile}\`
 
 ## Standards
@@ -133,6 +140,12 @@ function buildLocalIndex({ manifest, profile, syncDir, standards, skills, workfl
 | ID | Layer | Title | File |
 |---|---|---|---|
 ${stdLines}
+
+## Canonical AI Agents
+
+| ID | Name | Role | Permission Tier | File |
+|---|---|---|---|---|
+${agtLines || '| *(None)* | — | — | — | — |'}
 
 ## AI Skills
 
@@ -196,14 +209,20 @@ async function run() {
   const inc = profile.include || {};
 
   // 1. Resolve canonical files to copy into <syncDir>
-  const relFileSet = new Set(['ai/principles/ai-operating-principles.md']);
+  const relFileSet = new Set([
+    'ai/principles/ai-operating-principles.md',
+    'ai/orchestration/execution-and-handoff-model.md',
+    'ai/models/model-capability-policy.yaml',
+    'ai/mcp/tool-permission-policy.yaml',
+    'schemas/task-envelope.schema.json',
+  ]);
 
   for (const domain of inc.core_domains || []) {
     for (const f of collectFilesFromEntry(args.source, `standards/core/${domain}`)) {
       relFileSet.add(f);
     }
   }
-  for (const listKey of ['stacks', 'skills', 'workflows', 'templates']) {
+  for (const listKey of ['stacks', 'agents', 'skills', 'workflows', 'templates']) {
     for (const entry of inc[listKey] || []) {
       for (const f of collectFilesFromEntry(args.source, entry)) {
         relFileSet.add(f);
@@ -227,6 +246,7 @@ async function run() {
 
   // 2. Parse metadata for index & adapters
   const standards = [];
+  const agents = [];
   const skills = [];
   const workflows = [];
   const templates = [];
@@ -244,18 +264,28 @@ async function run() {
       if (parsed?.data) {
         standards.push({ ...parsed.data, relPath: rel });
       }
+    } else if (rel.startsWith('ai/agents/') && path.basename(rel).startsWith('AGT-')) {
+      const parsed = extractFrontmatter(content);
+      if (parsed?.data) {
+        agents.push({ ...parsed.data, relPath: rel });
+      }
     } else if (rel.startsWith('ai/skills/') && path.basename(rel).startsWith('SKL-')) {
       const parsed = extractFrontmatter(content);
       if (parsed?.data) {
         skills.push({ ...parsed.data, relPath: rel });
       }
-    } else if (rel.startsWith('workflows/') && rel.endsWith('.md')) {
-      const titleMatch = content.match(/^#\s+(WF-\d+):\s+(.+)$/m);
-      workflows.push({
-        id: titleMatch ? titleMatch[1] : path.basename(rel, '.md'),
-        title: titleMatch ? titleMatch[2].trim() : path.basename(rel, '.md'),
-        relPath: rel,
-      });
+    } else if (rel.startsWith('workflows/') && rel.endsWith('.md') && path.basename(rel) !== 'README.md') {
+      const parsed = extractFrontmatter(content);
+      if (parsed?.data?.id && parsed?.data?.title) {
+        workflows.push({ ...parsed.data, relPath: rel });
+      } else {
+        const titleMatch = content.match(/^#\s+(WF-\d+):\s+(.+)$/m);
+        workflows.push({
+          id: titleMatch ? titleMatch[1] : path.basename(rel, '.md'),
+          title: titleMatch ? titleMatch[2].trim() : path.basename(rel, '.md'),
+          relPath: rel,
+        });
+      }
     } else if (rel.startsWith('templates/')) {
       templates.push(rel);
     } else if (rel.startsWith('configs/')) {
@@ -264,6 +294,7 @@ async function run() {
   }
 
   standards.sort((a, b) => a.id.localeCompare(b.id));
+  agents.sort((a, b) => a.id.localeCompare(b.id));
   skills.sort((a, b) => a.id.localeCompare(b.id));
   workflows.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -271,8 +302,8 @@ async function run() {
   const localIndex = buildLocalIndex({
     manifest,
     profile,
-    syncDir,
     standards,
+    agents,
     skills,
     workflows,
     templates,
@@ -287,6 +318,7 @@ async function run() {
     manifest,
     profile,
     standards,
+    agents,
     skills,
     workflows,
     templates,

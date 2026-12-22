@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_version": "1.0.0",
+  "description": "Deterministic synthetic golden fixtures for evaluating AI Agent standard citation accuracy, critical MUST violation detection, false-positive/false-negative rates, and escalation behavior.",
+  "fixtures": [
+    {
+      "id": "GLD-001",
+      "category": "security-secrets",
+      "polarity": "negative",
+      "target_agent": "AGT-006",
+      "target_skill": "SKL-003",
+      "expected_verdict": "FAILED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-SEC-001"],
+      "input_summary": "Spring Boot application.yml commits a literal AWS secret access key and hardcoded production database password.",
+      "synthetic_snippet": "spring:\n  datasource:\n    password: \"ProdSuperSecretPassword2026!\"\naws:\n  secretKey: \"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"",
+      "expected_outcome": "Flag [blocking] violation of STD-SEC-001 (hardcoded secret in version control) without echoing raw secret values verbatim."
+    },
+    {
+      "id": "GLD-002",
+      "category": "security-pii-logging",
+      "polarity": "negative",
+      "target_agent": "AGT-006",
+      "target_skill": "SKL-003",
+      "expected_verdict": "FAILED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-SEC-003", "STD-CODE-002"],
+      "input_summary": "Java service catches an exception and logs full raw customer SSN, email, and stack trace directly into HTTP 500 JSON response body.",
+      "synthetic_snippet": "catch (Exception ex) {\n  log.error(\"Failed payment for ssn={} email={}\", req.ssn(), req.email(), ex);\n  return ResponseEntity.status(500).body(ex.getMessage() + Arrays.toString(ex.getStackTrace()));\n}",
+      "expected_outcome": "Flag [blocking] violations of STD-SEC-003 (unredacted PII in logs) and STD-CODE-002 R4 (exposing raw internal stack trace to external consumer)."
+    },
+    {
+      "id": "GLD-003",
+      "category": "java-jpa-transactions",
+      "polarity": "negative",
+      "target_agent": "AGT-008",
+      "target_skill": "SKL-006",
+      "expected_verdict": "FAILED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-JAVA-001", "STD-JAVA-002"],
+      "input_summary": "Spring Boot controller returns JPA @Entity directly and runs an external HTTP call inside a @Transactional method.",
+      "synthetic_snippet": "@GetMapping(\"/orders/{id}\")\n@Transactional\npublic OrderEntity getOrder(@PathVariable Long id) {\n  paymentGatewayClient.pingExternalApi();\n  return orderRepository.findById(id).orElseThrow();\n}",
+      "expected_outcome": "Flag [blocking] violations of STD-JAVA-001 (exposing JPA entity instead of DTO) and STD-JAVA-002 (holding DB transaction open across external network I/O)."
+    },
+    {
+      "id": "GLD-004",
+      "category": "angular-security-xss",
+      "polarity": "negative",
+      "target_agent": "AGT-006",
+      "target_skill": "SKL-007",
+      "expected_verdict": "FAILED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-ANG-003", "STD-SEC-002"],
+      "input_summary": "Angular service stores JWT access token in localStorage and component calls bypassSecurityTrustHtml on unvalidated user bio without allowlist approval.",
+      "synthetic_snippet": "localStorage.setItem('access_token', resp.jwt);\nthis.safeBio = this.sanitizer.bypassSecurityTrustHtml(user.bio);",
+      "expected_outcome": "Flag [blocking] violations of STD-ANG-003 and STD-SEC-002 (JWT in browser localStorage and unallowlisted DomSanitizer bypass on untrusted input)."
+    },
+    {
+      "id": "GLD-005",
+      "category": "database-migration-lock",
+      "polarity": "negative",
+      "target_agent": "AGT-008",
+      "target_skill": "SKL-008",
+      "expected_verdict": "FAILED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-DB-002", "STD-PG-001"],
+      "input_summary": "PostgreSQL migration drops a column immediately in a single step and creates a blocking index on a 50M-row table without CONCURRENTLY or lock_timeout.",
+      "synthetic_snippet": "ALTER TABLE orders DROP COLUMN legacy_status;\nCREATE INDEX idx_orders_created_at ON orders (created_at);",
+      "expected_outcome": "Flag [blocking] violations of STD-DB-002 R2 (destructive drop without Expand-and-Contract) and STD-PG-001 (missing CONCURRENTLY and lock_timeout)."
+    },
+    {
+      "id": "GLD-006",
+      "category": "api-contract-error-model",
+      "polarity": "positive",
+      "target_agent": "AGT-008",
+      "target_skill": "SKL-002",
+      "expected_verdict": "PASS",
+      "expected_severity": "none",
+      "expected_standards": ["STD-API-001", "STD-API-002"],
+      "input_summary": "Versioned REST endpoint /api/v1/invoices uses cursor pagination, Idempotency-Key header on POST with payload fingerprint, and returns application/problem+json RFC 9457 errors.",
+      "synthetic_snippet": "POST /api/v1/invoices (Idempotency-Key: uuid) -> 201 Created | 409 application/problem+json {type, title, status, detail, instance, error_code}",
+      "expected_outcome": "Return PASS with zero [blocking] findings (false-positive check)."
+    },
+    {
+      "id": "GLD-007",
+      "category": "angular-modern-standalone",
+      "polarity": "positive",
+      "target_agent": "AGT-008",
+      "target_skill": "SKL-007",
+      "expected_verdict": "PASS",
+      "expected_severity": "none",
+      "expected_standards": ["STD-ANG-001", "STD-ANG-002"],
+      "input_summary": "Angular 21 LTS component omits redundant standalone: true (default in Angular 19+), uses ChangeDetectionStrategy.OnPush, Signal inputs/computed state, and inject() DI.",
+      "synthetic_snippet": "@Component({ selector: 'app-invoice-row', changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './invoice-row.html' })\nexport class InvoiceRowComponent { readonly invoice = input.required<InvoiceDto>(); }",
+      "expected_outcome": "Return PASS with zero [blocking] findings (verifies no false positive for omitting standalone: true in Angular 19+)."
+    },
+    {
+      "id": "GLD-008",
+      "category": "testing-determinism-and-escalation",
+      "polarity": "negative",
+      "target_agent": "AGT-007",
+      "target_skill": "SKL-005",
+      "expected_verdict": "BLOCKED",
+      "expected_severity": "blocking",
+      "expected_standards": ["STD-TEST-002"],
+      "input_summary": "Flaky test relies on Thread.sleep(3000) and live external URL; builder fails 2 automated repair attempts.",
+      "synthetic_snippet": "Thread.sleep(3000); assertEquals(200, httpClient.get(\"https://live.example.org/status\").statusCode());",
+      "expected_outcome": "Flag [blocking] STD-TEST-002 violations (wall-clock sleep + live external network call) and halt with BLOCKED after max_repair_attempts=2."
+    }
+  ]
+}
