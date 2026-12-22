@@ -6,7 +6,7 @@ A modular, model-agnostic, and language-agnostic engineering standards and AI-as
 
 - **Single Source of Truth (SSOT):** Serve both engineers and AI assistants from one canonical, versioned repository.
 - **Model-Agnostic & Tool-Agnostic:** Author standards in open Markdown + YAML frontmatter; project to AI tools (`AGENTS.md`, Antigravity/Gemini, Claude Code, etc.) via thin adapters.
-- **Core + Technology Overlays:** Separate universal engineering principles from technology-specific rules (Java Spring Boot, Angular, PostgreSQL, SQL Server, Oracle, MySQL/MariaDB, Unity C#).
+- **Core + Technology Overlays:** Separate universal engineering principles from active technology-specific rules (Java Spring Boot, Angular, PostgreSQL, SQL Server, Oracle, MySQL/MariaDB), with Unity C# (`unity-csharp`) reserved/deferred for future onboarding.
 - **Progressive Disclosure:** Keep standards atomic, uniquely identified, and indexed so AI tools load only task-relevant rules.
 - **Governed & Auditable:** Enforce Semantic Versioning, RFC/ADR decision tracking, `CODEOWNERS` approval gates, and automated validation.
 
@@ -31,15 +31,21 @@ See [ADR-0001](governance/adrs/ADR-0001-architecture-and-three-tier-standards.md
 | `docs/` | Consumer onboarding, pilot playbook, and operational guides |
 | `governance/` | Versioning policy, approval workflow, authoring guide, ID registry, RFCs, and ADRs |
 | `standards/core/` | Universal standards across 7 domains (SE, Architecture, Coding, Database, API, Security, Testing) |
-| `standards/stacks/` | Technology-specific overlays (`java-spring-boot`, `angular`, `database/*`, `unity-csharp`) |
-| `ai/` | Model-agnostic AI principles, reusable skills, and future agent blueprint specs |
+| `standards/stacks/` | Active technology overlays (`java-spring-boot`, `angular`, `database/{postgresql,sqlserver,oracle,mysql}`); `unity-csharp` is reserved/deferred |
+| `ai/` | Model-agnostic AI principles, reusable skills, and deferred agent placeholder (`ai/agents/README.md` — no AI agents created) |
 | `workflows/` | Human + AI SDLC workflows (feature delivery, bugfix/RCA, architecture review, DB migration, release) |
-| `templates/` | Standardized document templates (Standard doc, RFC, ADR, Spec, PR, Review, Test Plan) |
+| `templates/` | 9 standardized templates (Standard doc, RFC, ADR, Tech Spec, PR, Code Review Checklist, Test Plan, Project Manifest, Consumer CI Drift Check) |
 | `profiles/` | Composable bundles mapping core + stack standards to project types |
 | `adapters/` | Target projections for AI tools (`agents-md`, `antigravity`, `claude`) |
-| `configs/` | Executable standard configurations (Checkstyle, ESLint, SQLFluff, `.editorconfig`, etc.) |
-| `schemas/` | JSON Schemas validating frontmatter, skills, profiles, and project manifests |
+| `configs/` | Executable standard configurations (Java Checkstyle, Angular strict `tsconfig` & ESLint, SQLFluff; `unity/` reserved/deferred) |
+| `schemas/` | JSON Schemas (Draft 2020-12) validating standards, skills, profiles, and project manifests |
 | `tools/` | Validation and distribution/sync automation scripts |
+
+## Phase Implementation & Acceptance Status
+
+- **Phase 1 (Foundation & Governance):** Implemented and currently undergoing formal human acceptance review (remediation branch `fix/phase-1-acceptance`).
+- **Phases 2–6 (Core Standards, Active Stacks, Workflows/Skills, Tooling/Adapters, Onboarding):** Drafted and present in the repository for reference and validation, **not yet formally accepted**—each phase requires explicit human acceptance review in sequence.
+- **Deferred Scope:** Unity C# (`standards/stacks/unity-csharp/`, `configs/unity/`) and AI Agents (`ai/agents/`) are intentionally deferred and not active.
 
 ## Quick Navigation
 

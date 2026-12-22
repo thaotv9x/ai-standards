@@ -1,10 +1,25 @@
 # CODEOWNERS for AI-Standards
-# Replace @org/<team-name> placeholders with actual GitHub teams or handles.
+#
+# === TEMPORARY CONFIGURATION EXCEPTION (PHASE 1) ===
+# STATUS: PLACEHOLDER ONLY — NO ACTIVE GITHUB APPROVAL ENFORCEMENT.
+# All `@org/<team-name>` entries below are unmapped organizational placeholders.
+# GitHub will NOT enforce Code Owner reviews until real organization teams or
+# handles are provisioned and substituted below.
+#
+# === REQUIRED GITHUB SETUP PREREQUISITES BEFORE ENABLING BRANCH PROTECTION ===
+# 1. Confirm target GitHub organization name and create/map real teams (or handles)
+#    for every placeholder role listed below.
+# 2. Replace every `@org/<team-name>` entry with valid GitHub `@<actual-org>/<team>`
+#    or `@<username>` identifiers (never invent handles).
+# 3. Verify zero syntax/team-resolution errors in GitHub's CODEOWNERS file view.
+# 4. Enable Branch Protection on `main` with "Require review from Code Owners"
+#    and required CI status checks (`Validate AI-Standards`).
 
 # Default owners for repository-wide configuration and root files
 *                                       @org/standards-maintainers
 
-# Governance, schemas, and automation
+# Governance, documentation, schemas, and automation
+/docs/                                  @org/standards-maintainers
 /governance/                            @org/standards-maintainers @org/architecture-guild
 /schemas/                               @org/standards-maintainers
 /tools/                                 @org/standards-maintainers @org/platform-engineering
@@ -23,6 +38,7 @@
 /standards/stacks/java-spring-boot/     @org/java-guild
 /standards/stacks/angular/              @org/frontend-guild
 /standards/stacks/database/             @org/data-architecture-guild
+# Reserved/deferred stack (not active in current implementation)
 /standards/stacks/unity-csharp/         @org/unity-guild
 
 # AI Enablement, Workflows, Templates, Profiles & Adapters

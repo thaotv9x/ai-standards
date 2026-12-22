@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ai-standards.local/schemas/project-manifest.schema.json",
+  "$id": "urn:ai-standards:schema:project-manifest:1.0.0",
   "title": "Consumer Project AI-Standards Manifest Schema",
   "description": "Validates ai-standards.yaml placed in downstream consumer repositories.",
   "type": "object",

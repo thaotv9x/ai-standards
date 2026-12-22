@@ -7,7 +7,7 @@
 
 ## Context
 
-Engineering teams build and maintain heterogeneous systems across multiple technology stacks (Java Spring Boot, Angular, PostgreSQL, SQL Server, Oracle, MySQL/MariaDB, Unity C#) while adopting diverse AI coding tools and LLM providers (`AGENTS.md`-compatible tools, Antigravity/Gemini, Claude Code, and future tools).
+Engineering teams build and maintain heterogeneous systems across multiple technology stacks (active: Java Spring Boot, Angular, PostgreSQL, SQL Server, Oracle, MySQL/MariaDB; deferred/reserved for future onboarding: Unity C#) while adopting diverse AI coding tools and LLM providers (`AGENTS.md`-compatible tools, Antigravity/Gemini, Claude Code, and future tools).
 
 Without a unified governance platform:
 - Standards are duplicated across repositories and drift out of sync.

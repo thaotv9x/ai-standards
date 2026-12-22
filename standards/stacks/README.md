@@ -9,14 +9,14 @@ Technology-specific standards that extend and concretize Core Standards (`standa
 
 ## Supported Stacks
 
-| Stack | Path | ID Prefix |
-|---|---|---|
-| Java Spring Boot | `java-spring-boot/` | `STD-JAVA-*` |
-| Angular | `angular/` | `STD-ANG-*` |
-| PostgreSQL | `database/postgresql/` | `STD-PG-*` |
-| SQL Server | `database/sqlserver/` | `STD-MSSQL-*` |
-| Oracle Database | `database/oracle/` | `STD-ORA-*` |
-| MySQL / MariaDB | `database/mysql/` | `STD-MYSQL-*` |
-| Unity (C#) | `unity-csharp/` | `STD-UNITY-*` |
+| Stack | Path | ID Prefix | Status |
+|---|---|---|---|
+| Java Spring Boot | `java-spring-boot/` | `STD-JAVA-*` | Active (Pending Phase 3 Acceptance) |
+| Angular | `angular/` | `STD-ANG-*` | Active (Pending Phase 3 Acceptance) |
+| PostgreSQL | `database/postgresql/` | `STD-PG-*` | Active (Pending Phase 3 Acceptance) |
+| SQL Server | `database/sqlserver/` | `STD-MSSQL-*` | Active (Pending Phase 3 Acceptance) |
+| Oracle Database | `database/oracle/` | `STD-ORA-*` | Active (Pending Phase 3 Acceptance) |
+| MySQL / MariaDB | `database/mysql/` | `STD-MYSQL-*` | Active (Pending Phase 3 Acceptance) |
+| Unity (C#) | `unity-csharp/` | `STD-UNITY-*` | Deferred / Reserved |
 
 To onboard a new stack, copy `_template-stack/` and register its ID namespace in `governance/standard-id-registry.yaml`.

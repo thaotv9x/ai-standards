@@ -4,6 +4,11 @@ This document defines how changes to `AI-Standards` are proposed, reviewed, vali
 
 ## 1. Change Tiers and Approval Matrix
 
+> **Temporary Configuration Exception (`CODEOWNERS`):** Until the target GitHub organization and real team handles are provided, all `@org/<team-name>` entries in [CODEOWNERS](../CODEOWNERS) are **non-functional placeholders** and do **not** provide active GitHub approval enforcement. Before enabling branch protection ("Require review from Code Owners") on `main`, repository administrators MUST:
+> 1. Provision or map real GitHub teams/handles for every listed domain (including `/docs/`).
+> 2. Replace all `@org/*` placeholders in `CODEOWNERS` and verify zero unresolved owners in GitHub.
+> 3. Configure `main` branch protection with required CI checks (`Validate AI-Standards`) and Code Owner reviews.
+
 | Change Tier | Examples | Required Process | Required Approvals (`CODEOWNERS`) |
 |---|---|---|---|
 | **Tier 1 — `PATCH`** | Typo fixes, wording clarity, additional examples, broken link fixes | Pull Request + automated checks pass | 1 Domain Owner or Standards Maintainer |
