@@ -1,3 +1,10 @@
+<!--
+  Filename convention (governance/authoring-guide.md):
+    governance/rfcs/RFC-XXXX-<kebab-slug>.md (4-digit sequential ID)
+  After creating or deciding an RFC:
+    1. Update the RFC Index in governance/rfcs/README.md.
+    2. Register the RFC under allocated.rfcs in governance/standard-id-registry.yaml.
+-->
 # RFC-XXXX: Replace With Proposal Title
 
 - **ID:** RFC-XXXX
@@ -19,9 +26,9 @@ What concrete engineering, quality, security, or AI-workflow problem does this s
 ## 3. Detailed Proposal
 
 Specify:
-- Exact new or modified rules (and their `MUST` / `SHOULD` / `MAY` levels).
-- Affected Standard IDs, schemas, profiles, or adapters.
-- How this aligns with the three-tier inheritance model (Core vs. Stack vs. Project Override).
+- Exact new or modified rules (and their `MUST` / `SHOULD` / `MAY` levels) with objective Acceptance Criteria.
+- Affected Standard IDs, schemas, profiles, templates, or adapters.
+- Alignment with the three-tier inheritance model (Core vs. Stack vs. Project Override).
 
 ## 4. Alternatives Considered
 
@@ -30,7 +37,7 @@ Briefly summarize at least 1–2 alternative approaches and why they were not ch
 ## 5. Impact & Migration Plan
 
 - **Breaking impact on existing projects:** Describe what fails or changes.
-- **Deprecation / Grace period:** Specify sunset timeline if superseding an existing standard.
+- **Deprecation / Sunset window:** Specify `sunset_date` (and `superseded_by` when replacing) per `governance/versioning-policy.md`.
 - **Migration steps:** Concrete steps or tooling for consumer projects to upgrade safely.
 
 ## 6. Open Questions
