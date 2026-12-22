@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-standards:schema:agent:1.0.0",
+  "title": "AI-Standards Canonical Agent Blueprint Schema",
+  "description": "Validates YAML frontmatter of model-agnostic Agent definitions under ai/agents/.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "role_type",
+    "description",
+    "status",
+    "version",
+    "model_tier",
+    "permission_tier",
+    "enable_write_tools",
+    "enable_subagent_tools",
+    "tool_allowlist",
+    "tool_denylist",
+    "allowed_write_paths",
+    "standards_bound",
+    "skills_bound",
+    "hitl_gates",
+    "owner"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^AGT-[0-9]{3}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "role_type": {
+      "type": "string",
+      "enum": ["orchestrator", "architect", "builder", "tester", "reviewer"]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 320
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "proposed", "active", "deprecated", "retired"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "model_tier": {
+      "type": "string",
+      "enum": ["tier-reasoning-high", "tier-coding-balanced", "tier-fast-utility"]
+    },
+    "permission_tier": {
+      "type": "string",
+      "enum": ["read-only", "docs-write", "test-write", "scoped-write"]
+    },
+    "enable_write_tools": {
+      "type": "boolean"
+    },
+    "enable_subagent_tools": {
+      "type": "boolean"
+    },
+    "tool_allowlist": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+$"
+      }
+    },
+    "tool_denylist": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+$"
+      }
+    },
+    "allowed_write_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "stacks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "all",
+          "java-spring-boot",
+          "angular",
+          "postgresql",
+          "sqlserver",
+          "oracle",
+          "mysql"
+        ]
+      }
+    },
+    "standards_bound": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^STD-[A-Z]+-[0-9]{3}$"
+      }
+    },
+    "skills_bound": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^SKL-[0-9]{3}$"
+      }
+    },
+    "hitl_gates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "role_type": { "const": "reviewer" } },
+        "required": ["role_type"]
+      },
+      "then": {
+        "properties": {
+          "permission_tier": { "const": "read-only" },
+          "enable_write_tools": { "const": false },
+          "enable_subagent_tools": { "const": false },
+          "allowed_write_paths": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "role_type": { "const": "orchestrator" } },
+        "required": ["role_type"]
+      },
+      "then": {
+        "properties": {
+          "permission_tier": { "const": "read-only" },
+          "enable_write_tools": { "const": false },
+          "enable_subagent_tools": { "const": true },
+          "allowed_write_paths": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "permission_tier": { "const": "read-only" } },
+        "required": ["permission_tier"]
+      },
+      "then": {
+        "properties": {
+          "enable_write_tools": { "const": false },
+          "allowed_write_paths": { "maxItems": 0 }
+        }
+      }
+    }
+  ]
+}

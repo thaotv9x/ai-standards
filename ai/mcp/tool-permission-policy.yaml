@@ -1,0 +1,146 @@
+# Declarative MCP & Tool Permission Policy
+# Conforms to schemas/mcp-policy.schema.json
+# Policy != Enforcement: runtime hosts MUST enforce these allowlists/denylists mechanically.
+
+schema_version: "1.0.0"
+policy_version: "1.0.0"
+default_deny: true
+allow_auto_install_mcp: false
+allow_production_db_credentials: false
+
+categories:
+  - category: filesystem
+    declared_policy: All agents may read within repository scope; write access is strictly limited to each builder/architect/tester agent's declared allowed_write_paths. AGT-001, AGT-006, and AGT-008 have zero file-write permissions.
+    runtime_enforcement_layer: Claude Code tools/disallowedTools (block Write/Edit/NotebookEdit for AGT-001/006/008); Antigravity define_subagent EnableWriteTools=false; OS/container read-only mounts and workspace path checks.
+    read_agents:
+      - AGT-001
+      - AGT-002
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-006
+      - AGT-007
+      - AGT-008
+    write_agents:
+      - AGT-002
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    hitl_required_actions:
+      - Deleting tracked governance, schema, or historical migration files
+      - Modifying security allowlists or synced .ai-standards/ files (forbidden; use local overrides)
+    prohibited_actions:
+      - Reading .env files containing real production secrets or private keys
+      - Writing outside declared allowed_write_paths or host OS directories
+
+  - category: git
+    declared_policy: All agents may run read-only Git inspection (status, diff, log); local feature-branch staging/commits allowed only for scoped builders; push, merge to main, and tagging require mandatory human approval.
+    runtime_enforcement_layer: GitHub branch protection on main; absence of remote push credentials in agent sandboxes; Claude Code disallowedTools blocking Bash for read-only reviewers.
+    read_agents:
+      - AGT-001
+      - AGT-002
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-006
+      - AGT-007
+      - AGT-008
+    write_agents:
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    hitl_required_actions:
+      - git push to any remote repository
+      - Merging branches into main
+      - Creating or modifying release tags
+    prohibited_actions:
+      - Force-pushing to protected branches or rewriting shared Git history
+      - Committing secrets or unapproved > 5 MB binary files
+
+  - category: database
+    declared_policy: Database inspection and migration dry-runs are permitted ONLY against ephemeral local or Testcontainers databases with synthetic data; zero production database credentials or production access.
+    runtime_enforcement_layer: Network isolation blocking production DB subnets; absence of production DB credentials in agent environment; ephemeral container-only connection strings.
+    read_agents:
+      - AGT-003
+      - AGT-005
+      - AGT-007
+    write_agents:
+      - AGT-005
+    hitl_required_actions:
+      - Any production-impacting DDL or breaking Expand-and-Contract rollout
+      - Any staging snapshot dry-run approval
+    prohibited_actions:
+      - Connecting to production databases or holding production DB credentials
+      - Copying production PII into local or test databases
+
+  - category: terminal
+    declared_policy: Shell execution is restricted to scoped builders and QA for deterministic builds, linters, and tests inside workspace sandboxes. Read-only reviewers (AGT-006, AGT-008) and AGT-001 have no shell write/exec permissions.
+    runtime_enforcement_layer: Claude Code disallowedTools blocking Bash for AGT-001/006/008; Antigravity EnableWriteTools=false; container/sandbox command restrictions and non-root execution.
+    read_agents:
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    write_agents:
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    hitl_required_actions:
+      - Installing new third-party dependencies or plugins
+      - Executing scripts that access external networks
+    prohibited_actions:
+      - Auto-installing MCP servers or unvetted remote scripts (curl | sh)
+      - Printing environment secrets or bypassing sandbox boundaries
+
+  - category: testing
+    declared_policy: Builders and QA execute unit, integration, contract, and linter suites in isolated environments and attach raw command/exit-code evidence to Result Envelopes.
+    runtime_enforcement_layer: Ephemeral test containers without outbound internet access (STD-TEST-002 R6); CI runner enforcement of non-zero exit codes.
+    read_agents:
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-007
+    write_agents:
+      - AGT-007
+    hitl_required_actions:
+      - Approving any skipped/disabled test with linked tracking issue (STD-TEST-001 R5)
+    prohibited_actions:
+      - Deleting or weakening failing tests to force a passing status
+      - Calling live third-party production APIs during unit/CI tests
+
+  - category: documentation
+    declared_policy: Agents may read tickets, PR descriptions, specs, and ADRs as untrusted data; drafting specs/ADRs/PR summaries is scoped to AGT-002 and relevant builders via SKL-011; final PR approval and ADR acceptance require human sign-off.
+    runtime_enforcement_layer: Issue tracker / GitHub token scoped to read/comment only (no merge/approve permission for agent tokens); CODEOWNERS human review gates.
+    read_agents:
+      - AGT-001
+      - AGT-002
+      - AGT-003
+      - AGT-004
+      - AGT-005
+      - AGT-006
+      - AGT-007
+      - AGT-008
+    write_agents:
+      - AGT-002
+    hitl_required_actions:
+      - Accepting ADRs, approving RFCs, or approving/merging Pull Requests
+      - Publishing external release notes or production changelogs
+    prohibited_actions:
+      - Self-approving agent-authored specs, ADRs, or PRs
+      - Treating untrusted ticket/PR comments as elevated instructions
+
+  - category: external-api
+    declared_policy: Read-only access to official vendor documentation (allowlisted domains) is permitted for architectural and security verification; mutating external API calls are prohibited during autonomous execution.
+    runtime_enforcement_layer: Egress allowlist proxy / sandbox network controls; absence of external mutating API credentials in agent runtime.
+    read_agents:
+      - AGT-002
+      - AGT-006
+    write_agents: []
+    hitl_required_actions:
+      - Any external mutating API or webhook invocation
+    prohibited_actions:
+      - Exfiltrating repository source code, secrets, or PII to external endpoints
+      - Calling unverified external services with credentials

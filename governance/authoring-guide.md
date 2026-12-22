@@ -58,7 +58,8 @@ All repository artifacts MUST use lowercase `kebab-case` slugs and match the ID 
 |---|---|---|---|
 | Core & Stack Standards | `STD-<PREFIX>-<NNN>-<kebab-slug>.md` | `STD-SE-001-git-branching-and-commits.md` | 3-digit sequence; YAML frontmatter required |
 | AI Skills | `SKL-<NNN>-<kebab-slug>.md` | `SKL-001-code-review.md` | 3-digit sequence; YAML frontmatter required |
-| SDLC Workflows | `<kebab-slug>.md` *(documented exception)* | `workflows/feature-delivery.md` | Carries `WF-<NNN>` in H1 heading & registry. Kept without `WF-` filename prefix to preserve stable profile/CLI paths; adopting `WF-<NNN>-<kebab-slug>.md` later requires a `MAJOR` migration |
+| AI Agents | `AGT-<NNN>-<kebab-slug>.md` | `AGT-001-ai-orchestrator.md` | 3-digit sequence; YAML frontmatter conforming to `schemas/agent.schema.json` |
+| SDLC Workflows | `<kebab-slug>.md` *(documented exception)* | `workflows/feature-delivery.md` | Carries `WF-<NNN>` in YAML frontmatter, H1 heading & registry. Kept without `WF-` filename prefix to preserve stable profile/CLI paths |
 | ADRs | `ADR-<NNNN>-<kebab-slug>.md` | `ADR-0001-architecture-and-three-tier-standards.md` | 4-digit sequence; indexed in `governance/adrs/README.md` |
 | RFCs | `RFC-<NNNN>-<kebab-slug>.md` | `RFC-0001-api-versioning-update.md` | 4-digit sequence; indexed in `governance/rfcs/README.md` |
 
