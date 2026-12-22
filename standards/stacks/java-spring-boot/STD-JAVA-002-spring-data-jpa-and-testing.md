@@ -36,7 +36,7 @@ Misconfigured JPA fetch strategies, Open-Session-in-View (`OSIV`), broad `@Trans
 - **Supported Versions (verified `2026-12-22`, see [VERSION-POLICY.md](../VERSION-POLICY.md)):**
   - **Recommended Production:** Java **21/25 LTS** + **Spring Boot 4.x** (Spring Framework `7.x`, Hibernate ORM `7.x` / Jakarta Persistence `3.2`).
   - **Legacy / Commercial Maintenance:** Spring Boot **3.5.x** (Hibernate ORM `6.x` / Jakarta Persistence `3.1`; final OSS release `3.5.16`).
-- **Out of scope:** Engine-specific DDL tuning (see `standards/stacks/database/`) and HikariCP/JDBC batching (`STD-JAVA-004`).
+- **Out of scope:** Engine-specific DDL tuning (see `standards/stacks/database/`) and HikariCP/JDBC batching ([STD-JAVA-004](STD-JAVA-004-concurrency-jdbc-and-build-governance.md)).
 
 ## 3. Rules
 
@@ -105,5 +105,5 @@ public OrderResponse placeOrder(CreateOrderRequest req) {
 
 - Extends: [STD-DB-001](../../core/database/STD-DB-001-schema-design-and-naming.md), [STD-DB-002](../../core/database/STD-DB-002-migrations-and-transactions.md), [STD-SEC-002](../../core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md), [STD-TEST-001](../../core/testing/STD-TEST-001-test-strategy-and-pyramid.md), [STD-TEST-002](../../core/testing/STD-TEST-002-test-determinism-and-data-isolation.md)
 - Version Policy: [VERSION-POLICY.md](../VERSION-POLICY.md)
-- Related Stack Standards: [STD-JAVA-001](STD-JAVA-001-spring-boot-architecture-and-conventions.md)
+- Related Stack Standards: [STD-JAVA-001](STD-JAVA-001-spring-boot-architecture-and-conventions.md), [STD-JAVA-003](STD-JAVA-003-spring-security-authn-authz-and-audit.md), [STD-JAVA-004](STD-JAVA-004-concurrency-jdbc-and-build-governance.md)
 - Official Sources: [Spring Boot Data Access Documentation](https://docs.spring.io/spring-boot/reference/data/sql.html), [Spring Boot Testcontainers Support](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)

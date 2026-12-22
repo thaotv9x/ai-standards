@@ -40,7 +40,7 @@ Modern Angular applications require disciplined component boundaries, strict Typ
   - **LTS (Recommended Production Baseline until ecosystem validates 22.x):** **Angular 21.x** (Node `^20.19.0 || ^22.12.0 || ^24.0.0`, TypeScript `>=5.9.0 <6.0.0`, RxJS `^6.5.3 || ^7.4.0`).
   - **Unsupported / EOL:** Angular 20 and earlier.
 - **Version-Sensitive Notes:** Starting in **Angular 19+**, components, directives, and pipes are **standalone by default**; do NOT add redundant `standalone: true` boilerplate on supported Angular 21/22 codebases, and prohibit `standalone: false` on new artifacts.
-- **Out of scope:** Testing & bundle budgets ([STD-ANG-002](STD-ANG-002-angular-testing-and-performance.md)) and state/forms/routing security/build governance (`STD-ANG-003`).
+- **Out of scope:** Testing & bundle budgets ([STD-ANG-002](STD-ANG-002-angular-testing-and-performance.md)) and state/forms/routing security/build governance ([STD-ANG-003](STD-ANG-003-state-forms-security-and-build-governance.md)).
 
 ## 3. Rules
 
@@ -96,6 +96,6 @@ export class OrderSummaryComponent implements OnInit {
 
 - Extends: [STD-ARCH-001](../../core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md), [STD-CODE-001](../../core/coding/STD-CODE-001-naming-readability-and-complexity.md), [STD-CODE-002](../../core/coding/STD-CODE-002-error-handling-and-defensive-boundaries.md), [STD-API-002](../../core/api/STD-API-002-api-error-contract-and-compatibility.md), [STD-SEC-001](../../core/security/STD-SEC-001-secrets-and-configuration-security.md), [STD-SEC-002](../../core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md)
 - Version Policy: [VERSION-POLICY.md](../VERSION-POLICY.md)
-- Related Stack Standards: [STD-ANG-002](STD-ANG-002-angular-testing-and-performance.md)
+- Related Stack Standards: [STD-ANG-002](STD-ANG-002-angular-testing-and-performance.md), [STD-ANG-003](STD-ANG-003-state-forms-security-and-build-governance.md)
 - Enforcement Configs: [configs/angular/tsconfig.strict.json](../../../configs/angular/tsconfig.strict.json), [configs/angular/eslint.config.mjs](../../../configs/angular/eslint.config.mjs)
 - Official Sources: [Angular Versioning and Releases](https://angular.dev/reference/releases), [Angular Version Compatibility](https://angular.dev/reference/versions)

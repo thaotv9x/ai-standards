@@ -35,7 +35,7 @@ Frontend regressions commonly arise from brittle DOM-structure tests, unhandled 
 - **Supported Versions (verified `2026-12-22`, see [VERSION-POLICY.md](../VERSION-POLICY.md)):**
   - **Active:** **Angular 22.x**; **LTS (Recommended Production Baseline):** **Angular 21.x**; **Unsupported / EOL:** Angular 20 and earlier.
 - **Version-Sensitive Notes:** `@defer` and `@for (...; track ...)` are native built-in template syntax across all supported versions (Angular 21/22); Angular 21+ supports Vitest/Jest/Karma test runners—prefer modern headless runners with deterministic fake timers.
-- **Out of scope:** Component architecture ([STD-ANG-001](STD-ANG-001-angular-architecture-and-reactivity.md)) and state/forms/security/build governance (`STD-ANG-003`).
+- **Out of scope:** Component architecture ([STD-ANG-001](STD-ANG-001-angular-architecture-and-reactivity.md)) and state/forms/security/build governance ([STD-ANG-003](STD-ANG-003-state-forms-security-and-build-governance.md)).
 
 ## 3. Rules
 
@@ -81,6 +81,6 @@ it('loads orders', async () => {
 
 - Extends: [STD-TEST-001](../../core/testing/STD-TEST-001-test-strategy-and-pyramid.md), [STD-TEST-002](../../core/testing/STD-TEST-002-test-determinism-and-data-isolation.md), [STD-API-001](../../core/api/STD-API-001-rest-design-and-versioning.md)
 - Version Policy: [VERSION-POLICY.md](../VERSION-POLICY.md)
-- Related Stack Standards: [STD-ANG-001](STD-ANG-001-angular-architecture-and-reactivity.md)
+- Related Stack Standards: [STD-ANG-001](STD-ANG-001-angular-architecture-and-reactivity.md), [STD-ANG-003](STD-ANG-003-state-forms-security-and-build-governance.md)
 - Enforcement Config: [configs/angular/eslint.config.mjs](../../../configs/angular/eslint.config.mjs)
 - Official Sources: [Angular Testing Guide](https://angular.dev/guide/testing), [Angular Performance & Deferrable Views](https://angular.dev/guide/templates/defer), [Angular Version Compatibility](https://angular.dev/reference/versions)

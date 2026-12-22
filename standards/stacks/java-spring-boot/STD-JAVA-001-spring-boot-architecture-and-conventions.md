@@ -39,7 +39,7 @@ This stack overlay concretizes Core Architecture, Coding, REST API, Error Handli
   - **Recommended Production:** Java **21 LTS** or **25 LTS** (subject to dependency compatibility) + **Spring Boot 4.x** (minimum Java 17; built on Spring Framework 7.x; validate ecosystem compatibility before upgrading to newest minor `4.2.0`).
   - **Legacy / Commercial Maintenance:** Spring Boot **3.5.x** (`3.5.16` was the final OSS release on `2026-06-25`; commercial/extended support only).
 - **Version-Sensitive Notes:** `RestClient` requires Spring Boot `3.2+`; Jakarta EE (`jakarta.*`) namespace is mandatory on Spring Boot `3.x`/`4.x`; Java `record` DTOs require Java `17+`.
-- **Out of scope:** Spring Data JPA/testing ([STD-JAVA-002](STD-JAVA-002-spring-data-jpa-and-testing.md)), Spring Security (`STD-JAVA-003`), and concurrency/JDBC/Maven-Gradle governance (`STD-JAVA-004`).
+- **Out of scope:** Spring Data JPA/testing ([STD-JAVA-002](STD-JAVA-002-spring-data-jpa-and-testing.md)), Spring Security ([STD-JAVA-003](STD-JAVA-003-spring-security-authn-authz-and-audit.md)), and concurrency/JDBC/Maven-Gradle governance ([STD-JAVA-004](STD-JAVA-004-concurrency-jdbc-and-build-governance.md)).
 
 ## 3. Rules
 
@@ -111,6 +111,6 @@ public class OrderController {
 
 - Extends: [STD-ARCH-001](../../core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md), [STD-ARCH-002](../../core/architecture/STD-ARCH-002-reliability-and-observability.md), [STD-CODE-001](../../core/coding/STD-CODE-001-naming-readability-and-complexity.md), [STD-CODE-002](../../core/coding/STD-CODE-002-error-handling-and-defensive-boundaries.md), [STD-API-001](../../core/api/STD-API-001-rest-design-and-versioning.md), [STD-API-002](../../core/api/STD-API-002-api-error-contract-and-compatibility.md), [STD-SEC-001](../../core/security/STD-SEC-001-secrets-and-configuration-security.md)
 - Version Policy: [VERSION-POLICY.md](../VERSION-POLICY.md)
-- Related Stack Standards: [STD-JAVA-002](STD-JAVA-002-spring-data-jpa-and-testing.md)
+- Related Stack Standards: [STD-JAVA-002](STD-JAVA-002-spring-data-jpa-and-testing.md), [STD-JAVA-003](STD-JAVA-003-spring-security-authn-authz-and-audit.md), [STD-JAVA-004](STD-JAVA-004-concurrency-jdbc-and-build-governance.md)
 - Enforcement Config: [configs/java/checkstyle.xml](../../../configs/java/checkstyle.xml)
 - Official Sources: [Spring Boot System Requirements](https://docs.spring.io/spring-boot/system-requirements.html), [Spring Boot Supported Versions](https://github.com/spring-projects/spring-boot/wiki/Supported-Versions), [Oracle Java SE Support Roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html)

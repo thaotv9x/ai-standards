@@ -193,6 +193,14 @@ allocated:
       title: Spring Data JPA, Transactions, and Testing Standards
       path: standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md
       status: active
+    - id: STD-JAVA-003
+      title: Spring Security, Authentication, Authorization, and Audit Integration
+      path: standards/stacks/java-spring-boot/STD-JAVA-003-spring-security-authn-authz-and-audit.md
+      status: active
+    - id: STD-JAVA-004
+      title: Java Concurrency, Async Execution, JDBC Performance, and Build Governance
+      path: standards/stacks/java-spring-boot/STD-JAVA-004-concurrency-jdbc-and-build-governance.md
+      status: active
     - id: STD-ANG-001
       title: Angular Architecture, TypeScript Strictness, and Reactivity
       path: standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md
@@ -200,6 +208,10 @@ allocated:
     - id: STD-ANG-002
       title: Angular Testing, Performance, and Bundle Budgets
       path: standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md
+      status: active
+    - id: STD-ANG-003
+      title: Angular State Management, Reactive Forms, Routing Security, and Build Governance
+      path: standards/stacks/angular/STD-ANG-003-state-forms-security-and-build-governance.md
       status: active
     - id: STD-PG-001
       title: PostgreSQL Schema, Indexing, and Safe Migration Standards
