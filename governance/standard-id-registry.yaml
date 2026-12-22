@@ -349,4 +349,12 @@ allocated:
       title: Release Readiness Workflow
       path: workflows/release-readiness.md
       status: active
+    - id: WF-006
+      title: Requirement Intake and Triage Workflow
+      path: workflows/requirement-intake.md
+      status: active
+    - id: WF-007
+      title: Pull Request Review and Security Gate Workflow
+      path: workflows/pr-review-and-security-gate.md
+      status: active
   rfcs: []
