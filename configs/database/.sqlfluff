@@ -1,18 +1,24 @@
-# AI-Standards Baseline SQLFluff Configuration
-# Enforces STD-DB-001 and STD-DB-002 naming, layout, and safety conventions.
-# Override `dialect` per project: postgres | tsql | oracle | mysql
+# AI-Standards Shared Dialect-Neutral SQLFluff Baseline
+# Enforces STD-DB-001, STD-DB-002, and engine-specific Database Stack Standards.
+#
+# IMPORTANT — Dialect Selection:
+# Do NOT force PostgreSQL onto MySQL/MariaDB, SQL Server, or Oracle projects.
+# Consumers MUST select their target engine dialect via either:
+#   1. CLI flag: `sqlfluff lint --dialect <postgres|mysql|tsql|oracle> --config .ai-standards/configs/database/.sqlfluff <path>`
+#   2. Per-engine override file under `configs/database/dialects/` (postgres|mysql|tsql|oracle).
 
 [sqlfluff]
-dialect = postgres
 templater = raw
 max_line_length = 120
 large_file_skip_byte_limit = 50000
+# Enable core rule set including AM04 (ambiguous.column_count -> flags SELECT * with unknown result columns)
+rules = core,AM04
 
 [sqlfluff:indentation]
 indent_unit = space
 tab_space_size = 2
 
-# Uppercase SQL keywords, lowercase snake_case identifiers (STD-DB-001 R1)
+# Uppercase SQL keywords, lowercase ASCII snake_case identifiers (STD-DB-001 R1)
 [sqlfluff:rules:capitalisation.keywords]
 capitalisation_policy = upper
 
@@ -25,7 +31,10 @@ extended_capitalisation_policy = upper
 [sqlfluff:rules:capitalisation.types]
 extended_capitalisation_policy = upper
 
-# Disallow ambiguous SELECT * in production queries
+# Explicitly enforce AM04 (Query produces an unknown number of result columns, e.g., SELECT *)
+[sqlfluff:rules:ambiguous.column_count]
+# Active via `rules = core,AM04` above
+
 [sqlfluff:rules:ambiguous.column_references]
 group_by_and_order_by_style = explicit
 

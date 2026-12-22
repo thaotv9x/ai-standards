@@ -39,6 +39,7 @@ include:
   configs:
     - configs/java/checkstyle.xml
     - configs/database/.sqlfluff
+    - configs/database/dialects/postgres.sqlfluff
 recommended_adapters:
   - agents-md
   - antigravity

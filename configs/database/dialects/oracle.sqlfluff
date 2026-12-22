@@ -1,0 +1,4 @@
+# Oracle Database Dialect Override for AI-Standards SQLFluff Baseline
+# Usage: copy alongside shared `.sqlfluff` or run `sqlfluff lint --dialect oracle ...`
+[sqlfluff]
+dialect = oracle

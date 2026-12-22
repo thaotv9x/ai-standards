@@ -1,0 +1,33 @@
+name: database-sqlserver
+version: 1.0.0
+description: Engine-specific database schema and migration profile for Microsoft SQL Server (2022/2025/Azure SQL; 2019 legacy extended).
+stacks:
+  - sqlserver
+include:
+  core_domains:
+    - software-engineering
+    - database
+    - security
+    - testing
+  stacks:
+    - standards/stacks/database/sqlserver
+  skills:
+    - ai/skills/core/SKL-001-code-review.md
+    - ai/skills/core/SKL-003-security-audit.md
+    - ai/skills/stacks/SKL-008-database-migration-review.md
+  workflows:
+    - workflows/database-migration.md
+    - workflows/bugfix-and-rca.md
+    - workflows/release-readiness.md
+  templates:
+    - templates/adr-template.md
+    - templates/pr-template.md
+    - templates/code-review-checklist.md
+    - templates/test-plan-template.md
+  configs:
+    - configs/database/.sqlfluff
+    - configs/database/dialects/tsql.sqlfluff
+recommended_adapters:
+  - agents-md
+  - antigravity
+  - claude

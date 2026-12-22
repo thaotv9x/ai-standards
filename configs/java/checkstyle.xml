@@ -38,9 +38,9 @@
     <module name="UnusedImports"/>
     <module name="RedundantImport"/>
 
-    <!-- Complexity & Readability (STD-CODE-001 R5) -->
+    <!-- Complexity & Readability (STD-CODE-001 R5, STD-JAVA-001 R7) -->
     <module name="MethodLength">
-      <property name="max" value="60"/>
+      <property name="max" value="50"/>
     </module>
     <module name="NestedIfDepth">
       <property name="max" value="3"/>

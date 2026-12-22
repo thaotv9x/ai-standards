@@ -1,0 +1,4 @@
+# MySQL / MariaDB Dialect Override for AI-Standards SQLFluff Baseline
+# Usage: copy alongside shared `.sqlfluff` or run `sqlfluff lint --dialect mysql ...`
+[sqlfluff]
+dialect = mysql
