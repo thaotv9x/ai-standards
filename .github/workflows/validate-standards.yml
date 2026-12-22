@@ -35,6 +35,12 @@ jobs:
       - name: Run Phase 5 runtime guards, HITL approval, and hash-chained audit logger tests
         run: node tools/validate/test-runtime-guards.mjs
 
+      - name: Run deterministic offline E2E multi-agent simulation
+        run: node tools/simulate/run-e2e-simulation.mjs
+
+      - name: Run deterministic offline evaluation harness
+        run: node tools/eval/run-offline-eval.mjs
+
       - name: Smoke test profile sync and drift check across all 8 active profiles
         shell: bash
         run: |
