@@ -28,7 +28,7 @@ Core application vulnerabilities—broken access control, injection, insecure au
 ## 2. Scope
 
 - **Applies to:** All backend APIs, web frontends, database access layers, client-to-server trust boundaries, and third-party dependency usage.
-- **Out of scope:** Secrets storage/injection ([STD-SEC-001](STD-SEC-001-secrets-and-configuration-security.md)), network-perimeter infrastructure, and cloud IAM policies (governed by platform security).
+- **Out of scope:** Secrets storage/injection ([STD-SEC-001](STD-SEC-001-secrets-and-configuration-security.md)), data privacy/PII classification & audit trails ([STD-SEC-003](STD-SEC-003-data-privacy-pii-and-audit-logging.md)), network-perimeter infrastructure, and cloud IAM policies (governed by platform security).
 
 ## 3. Rules
 
@@ -76,5 +76,5 @@ query = "SELECT * FROM customer_orders WHERE id = " + request.params.orderId
 
 ## 6. References
 
-- Related Standards: [STD-SEC-001](STD-SEC-001-secrets-and-configuration-security.md), [STD-API-002](../api/STD-API-002-api-error-contract-and-compatibility.md), [STD-DB-001](../database/STD-DB-001-schema-design-and-naming.md), [STD-CODE-002](../coding/STD-CODE-002-error-handling-and-defensive-boundaries.md)
+- Related Standards: [STD-SEC-001](STD-SEC-001-secrets-and-configuration-security.md), [STD-SEC-003](STD-SEC-003-data-privacy-pii-and-audit-logging.md), [STD-SE-003](../software-engineering/STD-SE-003-ci-cd-and-build-reproducibility.md), [STD-API-002](../api/STD-API-002-api-error-contract-and-compatibility.md), [STD-DB-001](../database/STD-DB-001-schema-design-and-naming.md), [STD-CODE-002](../coding/STD-CODE-002-error-handling-and-defensive-boundaries.md)
 - External: [OWASP Top 10](https://owasp.org/www-project-top-ten/), [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)

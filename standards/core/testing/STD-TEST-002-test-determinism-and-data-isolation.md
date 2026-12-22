@@ -67,4 +67,4 @@ assert service.status == "RENEWED"
 
 ## 6. References
 
-- Related Standards: [STD-TEST-001](STD-TEST-001-test-strategy-and-pyramid.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md), [STD-DB-002](../database/STD-DB-002-migrations-and-transactions.md)
+- Related Standards: [STD-TEST-001](STD-TEST-001-test-strategy-and-pyramid.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md), [STD-SEC-003](../security/STD-SEC-003-data-privacy-pii-and-audit-logging.md), [STD-DB-002](../database/STD-DB-002-migrations-and-transactions.md)

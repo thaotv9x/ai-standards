@@ -27,7 +27,7 @@ Leaked credentials, API keys, and private certificates are among the fastest pat
 ## 2. Scope
 
 - **Applies to:** All source repositories, CI/CD pipelines, runtime configurations, browser/frontend bundles, distributed client binaries, database credentials, and AI assistant sessions.
-- **Out of scope:** Public non-sensitive client identifiers explicitly designed to be public (e.g., OAuth public client IDs used with PKCE) and PII data classification/retention policies (governed by dedicated data privacy standards).
+- **Out of scope:** Public non-sensitive client identifiers explicitly designed to be public (e.g., OAuth public client IDs used with PKCE) and PII data classification/retention/audit policies (covered in [STD-SEC-003](STD-SEC-003-data-privacy-pii-and-audit-logging.md)).
 
 ## 3. Rules
 
@@ -70,5 +70,5 @@ database:
 
 ## 6. References
 
-- Related Standards: [STD-SEC-002](STD-SEC-002-input-validation-authn-authz-and-owasp.md), [STD-SE-001](../software-engineering/STD-SE-001-git-branching-and-commits.md), [STD-ARCH-002](../architecture/STD-ARCH-002-reliability-and-observability.md), [STD-CODE-002](../coding/STD-CODE-002-error-handling-and-defensive-boundaries.md)
+- Related Standards: [STD-SEC-002](STD-SEC-002-input-validation-authn-authz-and-owasp.md), [STD-SEC-003](STD-SEC-003-data-privacy-pii-and-audit-logging.md), [STD-SE-001](../software-engineering/STD-SE-001-git-branching-and-commits.md), [STD-ARCH-002](../architecture/STD-ARCH-002-reliability-and-observability.md), [STD-CODE-002](../coding/STD-CODE-002-error-handling-and-defensive-boundaries.md)
 - External: [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)

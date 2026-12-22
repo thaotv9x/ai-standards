@@ -71,6 +71,6 @@ Commit: fix stuff and update files          # Violates R3 & R5 (non-conventional
 
 ## 6. References
 
-- Related Standards: [STD-SE-002](STD-SE-002-code-review-and-pull-requests.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md)
+- Related Standards: [STD-SE-002](STD-SE-002-code-review-and-pull-requests.md), [STD-SE-003](STD-SE-003-ci-cd-and-build-reproducibility.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md)
 - Governance & Templates: [governance/contribution-and-approval.md](../../../governance/contribution-and-approval.md), [templates/pr-template.md](../../../templates/pr-template.md)
 - External: [Conventional Commits 1.0.0](https://www.conventionalcommits.org/)

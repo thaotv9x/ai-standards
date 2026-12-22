@@ -63,5 +63,5 @@ Looks wrong, please rewrite. # Violates R6 (vague, non-actionable, uncited)
 
 ## 6. References
 
-- Related Standards: [STD-SE-001](STD-SE-001-git-branching-and-commits.md), [STD-TEST-001](../testing/STD-TEST-001-test-strategy-and-pyramid.md), [STD-SEC-002](../security/STD-SEC-002-input-validation-authn-authz-and-owasp.md)
+- Related Standards: [STD-SE-001](STD-SE-001-git-branching-and-commits.md), [STD-SE-003](STD-SE-003-ci-cd-and-build-reproducibility.md), [STD-TEST-001](../testing/STD-TEST-001-test-strategy-and-pyramid.md), [STD-SEC-002](../security/STD-SEC-002-input-validation-authn-authz-and-owasp.md)
 - Templates: [templates/pr-template.md](../../../templates/pr-template.md), [templates/code-review-checklist.md](../../../templates/code-review-checklist.md)

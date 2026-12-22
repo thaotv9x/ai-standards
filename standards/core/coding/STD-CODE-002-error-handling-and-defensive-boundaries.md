@@ -76,4 +76,4 @@ function processPayment(orderId, amount):
 
 ## 6. References
 
-- Related Standards: [STD-ARCH-002](../architecture/STD-ARCH-002-reliability-and-observability.md), [STD-API-002](../api/STD-API-002-api-error-contract-and-compatibility.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md), [STD-SEC-002](../security/STD-SEC-002-input-validation-authn-authz-and-owasp.md)
+- Related Standards: [STD-ARCH-002](../architecture/STD-ARCH-002-reliability-and-observability.md), [STD-API-002](../api/STD-API-002-api-error-contract-and-compatibility.md), [STD-SEC-001](../security/STD-SEC-001-secrets-and-configuration-security.md), [STD-SEC-002](../security/STD-SEC-002-input-validation-authn-authz-and-owasp.md), [STD-SEC-003](../security/STD-SEC-003-data-privacy-pii-and-audit-logging.md)
