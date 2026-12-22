@@ -1,0 +1,40 @@
+name: angular-web-app
+version: 1.0.0
+description: Frontend web application profile for strict TypeScript Angular apps consuming REST APIs.
+stacks:
+  - angular
+include:
+  core_domains:
+    - software-engineering
+    - architecture
+    - coding
+    - api
+    - security
+    - testing
+  stacks:
+    - standards/stacks/angular
+  skills:
+    - ai/skills/core/SKL-001-code-review.md
+    - ai/skills/core/SKL-002-api-contract-review.md
+    - ai/skills/core/SKL-003-security-audit.md
+    - ai/skills/core/SKL-004-tech-spec-authoring.md
+    - ai/skills/core/SKL-005-test-design-and-audit.md
+    - ai/skills/stacks/SKL-007-angular-component-review.md
+  workflows:
+    - workflows/feature-delivery.md
+    - workflows/bugfix-and-rca.md
+    - workflows/architecture-review.md
+    - workflows/release-readiness.md
+  templates:
+    - templates/tech-spec-template.md
+    - templates/adr-template.md
+    - templates/pr-template.md
+    - templates/code-review-checklist.md
+    - templates/test-plan-template.md
+  configs:
+    - configs/angular/tsconfig.strict.json
+    - configs/angular/eslint.config.mjs
+recommended_adapters:
+  - agents-md
+  - antigravity
+  - claude

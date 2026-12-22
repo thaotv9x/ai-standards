@@ -1,0 +1,54 @@
+# Consumer Repository CI Drift-Check Workflow Template
+# Copy to `.github/workflows/ai-standards-check.yml` in downstream repositories.
+# Requires `ai-standards.yaml` at the repository root.
+
+name: AI-Standards Drift Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  standards-drift-check:
+    name: Verify Synced AI-Standards Integrity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Read pinned AI-Standards version from ai-standards.yaml
+        id: manifest
+        shell: bash
+        run: |
+          VERSION=$(node -e '
+            const fs = require("fs");
+            const txt = fs.readFileSync("ai-standards.yaml", "utf8");
+            const m = txt.match(/^\s*version:\s*(v[0-9]+\.[0-9]+\.[0-9]+[^\s#]*)/m);
+            if (!m) { console.error("Unable to parse source.version"); process.exit(1); }
+            console.log(m[1]);
+          ')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout pinned AI-Standards release
+        uses: actions/checkout@v4
+        with:
+          repository: org/AI_Standards # Replace with your organization's AI-Standards repo
+          ref: ${{ steps.manifest.outputs.version }}
+          path: .tmp-ai-standards-src
+          # token: ${{ secrets.AI_STANDARDS_READ_TOKEN }} # Uncomment if AI_Standards is private
+
+      - name: Run AI-Standards drift check
+        run: >
+          node .tmp-ai-standards-src/tools/sync/sync-standards.mjs
+          --target "$GITHUB_WORKSPACE"
+          --source "$GITHUB_WORKSPACE/.tmp-ai-standards-src"
+          --check

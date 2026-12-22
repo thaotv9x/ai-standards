@@ -1,0 +1,37 @@
+# Consumer Project Manifest for AI-Standards
+# Place this file at the root of your project as `ai-standards.yaml`
+# Conforms to schemas/project-manifest.schema.json
+
+schema_version: "1.0.0"
+
+source:
+  repo: https://github.com/<org>/AI_Standards.git
+  version: v1.0.0
+
+# Available profiles:
+# - java-spring-boot-service
+# - angular-web-app
+# - database-schema-repo
+# - fullstack-java-angular
+profile: java-spring-boot-service
+
+sync_dir: .ai-standards
+
+# Optional additional standards/skills (e.g., another DB engine)
+include_extras: []
+# Example:
+#   - standards/stacks/database/oracle
+
+# Optional non-MUST files to exclude
+exclude: []
+
+# AI tool entry points to generate (supported: agents-md, antigravity, claude)
+ai_targets:
+  - agents-md
+  - antigravity
+  - claude
+
+overrides_file: .ai-standards-local/overrides.md
+
+# Set true to also copy executable linter/formatter configs from configs/
+sync_configs: false

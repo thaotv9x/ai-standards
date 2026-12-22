@@ -1,0 +1,67 @@
+name: Validate AI-Standards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Schema, Registry, Link & Sync Smoke Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate schemas, standards, skills, registry, profiles, and links
+        run: node tools/validate/validate-repo.mjs
+
+      - name: Smoke test profile sync and drift check across all active profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for profile in java-spring-boot-service angular-web-app database-schema-repo fullstack-java-angular; do
+            dest="$RUNNER_TEMP/smoke-$profile"
+            mkdir -p "$dest"
+            cat > "$dest/ai-standards.yaml" <<EOF
+          schema_version: "1.0.0"
+          source:
+            repo: https://github.com/org/AI_Standards.git
+            version: v1.0.0
+          profile: $profile
+          sync_dir: .ai-standards
+          ai_targets:
+            - agents-md
+            - antigravity
+            - claude
+          overrides_file: .ai-standards-local/overrides.md
+          sync_configs: true
+          EOF
+            node tools/sync/sync-standards.mjs --target "$dest" --source "$GITHUB_WORKSPACE"
+            node tools/sync/sync-standards.mjs --target "$dest" --source "$GITHUB_WORKSPACE" --check
+          done
+
+      - name: Enforce Conventional Commit PR title (STD-SE-001 R3)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+            const title = process.env.PR_TITLE || "";
+            const re = /^(feat|fix|refactor|perf|test|docs|build|ci|chore|revert)(\([a-z0-9-]+\))?(!)?:\s.+/;
+            if (!re.test(title)) {
+              console.error(`PR title "${title}" violates STD-SE-001 R3 (Conventional Commits).`);
+              process.exit(1);
+            }
+            console.log(`OK PR title: ${title}`);
+          '

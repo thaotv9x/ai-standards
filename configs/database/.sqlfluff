@@ -1,0 +1,36 @@
+# AI-Standards Baseline SQLFluff Configuration
+# Enforces STD-DB-001 and STD-DB-002 naming, layout, and safety conventions.
+# Override `dialect` per project: postgres | tsql | oracle | mysql
+
+[sqlfluff]
+dialect = postgres
+templater = raw
+max_line_length = 120
+large_file_skip_byte_limit = 50000
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 2
+
+# Uppercase SQL keywords, lowercase snake_case identifiers (STD-DB-001 R1)
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = upper
+
+# Disallow ambiguous SELECT * in production queries
+[sqlfluff:rules:ambiguous.column_references]
+group_by_and_order_by_style = explicit
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-standards.local/schemas/project-manifest.schema.json",
+  "title": "Consumer Project AI-Standards Manifest Schema",
+  "description": "Validates ai-standards.yaml placed in downstream consumer repositories.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "profile",
+    "ai_targets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source": {
+      "type": "object",
+      "required": ["repo", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$",
+          "description": "Pinned immutable Git tag of AI-Standards."
+        }
+      }
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "sync_dir": {
+      "type": "string",
+      "default": ".ai-standards"
+    },
+    "include_extras": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional non-MUST items excluded from sync."
+    },
+    "ai_targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["agents-md", "antigravity", "claude"]
+      }
+    },
+    "overrides_file": {
+      "type": "string",
+      "default": ".ai-standards-local/overrides.md"
+    },
+    "sync_configs": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to also copy executable linter/analyzer configs from configs/."
+    }
+  }
+}

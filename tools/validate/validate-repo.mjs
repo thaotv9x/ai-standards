@@ -1,0 +1,338 @@
+#!/usr/bin/env node
+/**
+ * AI-Standards Automated Repository Validator
+ *
+ * Validates:
+ * 1. JSON Schemas & executable configs (JSON / XML syntax).
+ * 2. Every Core & Stack Standard document frontmatter against schemas/standard.schema.json.
+ * 3. Every AI Skill frontmatter against schemas/skill.schema.json + referenced Standard IDs.
+ * 4. Bidirectional parity with governance/standard-id-registry.yaml (standards, skills, workflows, ADRs).
+ * 5. Every project profile under profiles/*.yaml against schemas/profile.schema.json + path existence.
+ * 6. All relative internal Markdown links across the repository.
+ *
+ * Zero external dependencies — requires Node.js 18+.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { extractFrontmatter, parseYaml } from '../lib/yaml-lite.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
+const errors = [];
+
+function fail(msg) {
+  errors.push(msg);
+}
+
+function toPosix(p) {
+  return p.split(path.sep).join('/');
+}
+
+function walkFiles(dir, predicate) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(full, predicate));
+    } else if (!predicate || predicate(full, entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function validateAgainstSimpleSchema(obj, schema, contextLabel) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    fail(`${contextLabel}: expected YAML object.`);
+    return;
+  }
+
+  for (const req of schema.required || []) {
+    if (!(req in obj) || obj[req] === undefined || obj[req] === null) {
+      fail(`${contextLabel}: missing required field "${req}".`);
+    }
+  }
+
+  const props = schema.properties || {};
+  if (schema.additionalProperties === false) {
+    for (const key of Object.keys(obj)) {
+      if (!(key in props)) {
+        fail(`${contextLabel}: unknown property "${key}" (additionalProperties=false).`);
+      }
+    }
+  }
+
+  for (const [key, val] of Object.entries(obj)) {
+    const def = props[key];
+    if (!def || val === undefined || val === null) continue;
+
+    if (def.type === 'string') {
+      if (typeof val !== 'string') {
+        fail(`${contextLabel}.${key}: expected string, got ${typeof val}.`);
+        continue;
+      }
+      if (def.minLength && val.length < def.minLength) {
+        fail(`${contextLabel}.${key}: length ${val.length} < minLength ${def.minLength}.`);
+      }
+      if (def.maxLength && val.length > def.maxLength) {
+        fail(`${contextLabel}.${key}: length ${val.length} > maxLength ${def.maxLength}.`);
+      }
+      if (def.enum && !def.enum.includes(val)) {
+        fail(`${contextLabel}.${key}: value "${val}" not in enum [${def.enum.join(', ')}].`);
+      }
+      if (def.pattern && !new RegExp(def.pattern).test(val)) {
+        fail(`${contextLabel}.${key}: value "${val}" does not match pattern ${def.pattern}.`);
+      }
+    } else if (def.type === 'array') {
+      if (!Array.isArray(val)) {
+        fail(`${contextLabel}.${key}: expected array.`);
+        continue;
+      }
+      if (def.minItems && val.length < def.minItems) {
+        fail(`${contextLabel}.${key}: requires at least ${def.minItems} item(s).`);
+      }
+      if (def.uniqueItems && new Set(val).size !== val.length) {
+        fail(`${contextLabel}.${key}: duplicate items found.`);
+      }
+      if (def.items) {
+        for (const item of val) {
+          if (def.items.type === 'string' && typeof item !== 'string') {
+            fail(`${contextLabel}.${key}: array item expected string.`);
+          } else if (typeof item === 'string') {
+            if (def.items.enum && !def.items.enum.includes(item)) {
+              fail(`${contextLabel}.${key}: item "${item}" not in enum [${def.items.enum.join(', ')}].`);
+            }
+            if (def.items.pattern && !new RegExp(def.items.pattern).test(item)) {
+              fail(`${contextLabel}.${key}: item "${item}" fails pattern ${def.items.pattern}.`);
+            }
+          }
+        }
+      }
+    } else if (def.type === 'object') {
+      validateAgainstSimpleSchema(val, def, `${contextLabel}.${key}`);
+    }
+  }
+}
+
+// 1. Validate JSON schemas & executable configs
+const schemaDir = path.join(REPO_ROOT, 'schemas');
+const schemas = {};
+for (const file of walkFiles(schemaDir, (_, name) => name.endsWith('.json'))) {
+  try {
+    schemas[path.basename(file)] = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    fail(`Invalid JSON schema ${path.basename(file)}: ${err.message}`);
+  }
+}
+
+const tsConfigPath = path.join(REPO_ROOT, 'configs', 'angular', 'tsconfig.strict.json');
+if (fs.existsSync(tsConfigPath)) {
+  try {
+    JSON.parse(fs.readFileSync(tsConfigPath, 'utf8'));
+  } catch (err) {
+    fail(`Invalid JSON in configs/angular/tsconfig.strict.json: ${err.message}`);
+  }
+}
+
+const checkstylePath = path.join(REPO_ROOT, 'configs', 'java', 'checkstyle.xml');
+if (fs.existsSync(checkstylePath)) {
+  const xml = fs.readFileSync(checkstylePath, 'utf8');
+  if (!xml.includes('<module name="Checker">') || !xml.includes('</module>')) {
+    fail('configs/java/checkstyle.xml appears malformed.');
+  }
+}
+
+// 2. Load registry
+const registryPath = path.join(REPO_ROOT, 'governance', 'standard-id-registry.yaml');
+const registry = parseYaml(fs.readFileSync(registryPath, 'utf8'));
+
+// 3. Validate all Standards (Core + Stacks)
+const standardSchema = schemas['standard.schema.json'];
+const standardFiles = walkFiles(path.join(REPO_ROOT, 'standards'), (_, name) => /^STD-.*\.md$/.test(name));
+const foundStandards = new Map();
+const coreIds = new Set();
+const stackExtends = new Map();
+
+for (const file of standardFiles) {
+  const rel = toPosix(path.relative(REPO_ROOT, file));
+  const raw = fs.readFileSync(file, 'utf8');
+  const parsed = extractFrontmatter(raw);
+  if (!parsed) {
+    fail(`${rel}: missing YAML frontmatter.`);
+    continue;
+  }
+  const fm = parsed.data;
+  validateAgainstSimpleSchema(fm, standardSchema, rel);
+
+  if (fm.id) {
+    if (foundStandards.has(fm.id)) {
+      fail(`Duplicate Standard ID "${fm.id}" in ${rel} and ${foundStandards.get(fm.id)}.`);
+    }
+    foundStandards.set(fm.id, rel);
+  }
+
+  if (fm.layer === 'core') {
+    coreIds.add(fm.id);
+    if (!Array.isArray(fm.stacks) || fm.stacks.length !== 1 || fm.stacks[0] !== 'all') {
+      fail(`${rel}: core standard MUST set stacks: [all].`);
+    }
+  } else if (fm.layer === 'stack') {
+    if (!Array.isArray(fm.extends) || fm.extends.length === 0) {
+      fail(`${rel}: stack standard MUST extend at least one Core Standard ID.`);
+    } else {
+      stackExtends.set(fm.id, { rel, refs: fm.extends });
+    }
+  }
+
+  if (fm.status === 'deprecated' && !fm.sunset_date) {
+    fail(`${rel}: deprecated standard MUST specify sunset_date.`);
+  }
+
+  if (Array.isArray(fm.enforcement_configs)) {
+    for (const cfg of fm.enforcement_configs) {
+      if (!fs.existsSync(path.join(REPO_ROOT, cfg))) {
+        fail(`${rel}: enforcement_config path does not exist: ${cfg}`);
+      }
+    }
+  }
+}
+
+for (const [sid, { rel, refs }] of stackExtends.entries()) {
+  for (const ref of refs) {
+    if (!coreIds.has(ref)) {
+      fail(`${rel} (${sid}): extends "${ref}" which is not an existing Core Standard ID.`);
+    }
+  }
+}
+
+// 4. Validate all AI Skills
+const skillSchema = schemas['skill.schema.json'];
+const skillFiles = walkFiles(path.join(REPO_ROOT, 'ai', 'skills'), (_, name) => /^SKL-.*\.md$/.test(name));
+const foundSkills = new Map();
+
+for (const file of skillFiles) {
+  const rel = toPosix(path.relative(REPO_ROOT, file));
+  const parsed = extractFrontmatter(fs.readFileSync(file, 'utf8'));
+  if (!parsed) {
+    fail(`${rel}: missing YAML frontmatter.`);
+    continue;
+  }
+  const fm = parsed.data;
+  validateAgainstSimpleSchema(fm, skillSchema, rel);
+
+  if (fm.id) {
+    if (foundSkills.has(fm.id)) {
+      fail(`Duplicate Skill ID "${fm.id}" in ${rel}.`);
+    }
+    foundSkills.set(fm.id, rel);
+  }
+
+  for (const ref of fm.standards_referenced || []) {
+    if (!foundStandards.has(ref)) {
+      fail(`${rel}: standards_referenced contains unknown Standard ID "${ref}".`);
+    }
+  }
+}
+
+// 5. Verify bidirectional registry parity
+function checkRegistryGroup(regEntries, diskMap, label) {
+  const regMap = new Map();
+  for (const item of regEntries || []) {
+    if (regMap.has(item.id)) fail(`Registry duplicate ${label} ID: ${item.id}`);
+    regMap.set(item.id, item.path);
+    if (!fs.existsSync(path.join(REPO_ROOT, item.path))) {
+      fail(`Registry ${label} ${item.id} points to missing path: ${item.path}`);
+    }
+  }
+  for (const [id, rel] of diskMap.entries()) {
+    if (!regMap.has(id)) fail(`Unregistered ${label} on disk: ${id} (${rel})`);
+    else if (regMap.get(id) !== rel) {
+      fail(`Registry path mismatch for ${label} ${id}: registry="${regMap.get(id)}" vs disk="${rel}"`);
+    }
+  }
+  for (const [id] of regMap.entries()) {
+    if (!diskMap.has(id)) fail(`Registered ${label} missing on disk: ${id}`);
+  }
+}
+
+checkRegistryGroup(registry.allocated?.standards, foundStandards, 'standard');
+checkRegistryGroup(registry.allocated?.skills, foundSkills, 'skill');
+
+const workflowFiles = walkFiles(path.join(REPO_ROOT, 'workflows'), (_, name) => name.endsWith('.md') && name !== 'README.md');
+const regWorkflows = registry.allocated?.workflows || [];
+for (const wf of regWorkflows) {
+  if (!fs.existsSync(path.join(REPO_ROOT, wf.path))) {
+    fail(`Registry workflow ${wf.id} missing on disk: ${wf.path}`);
+  }
+}
+if (workflowFiles.length !== regWorkflows.length) {
+  fail(`Workflow count mismatch: disk=${workflowFiles.length} vs registry=${regWorkflows.length}.`);
+}
+
+for (const adr of registry.allocated?.adrs || []) {
+  if (!fs.existsSync(path.join(REPO_ROOT, adr.path))) {
+    fail(`Registry ADR ${adr.id} missing on disk: ${adr.path}`);
+  }
+}
+
+// 6. Validate all Profiles
+const profileSchema = schemas['profile.schema.json'];
+const profileFiles = walkFiles(path.join(REPO_ROOT, 'profiles'), (_, name) => name.endsWith('.yaml'));
+for (const file of profileFiles) {
+  const rel = toPosix(path.relative(REPO_ROOT, file));
+  const profile = parseYaml(fs.readFileSync(file, 'utf8'));
+  validateAgainstSimpleSchema(profile, profileSchema, rel);
+
+  const inc = profile.include || {};
+  for (const domain of inc.core_domains || []) {
+    const domainDir = path.join(REPO_ROOT, 'standards', 'core', domain);
+    if (!fs.existsSync(domainDir)) fail(`${rel}: missing core_domain directory ${domain}`);
+  }
+  for (const listKey of ['stacks', 'skills', 'workflows', 'templates', 'configs']) {
+    for (const p of inc[listKey] || []) {
+      if (!fs.existsSync(path.join(REPO_ROOT, p))) {
+        fail(`${rel}: include.${listKey} references missing path "${p}"`);
+      }
+    }
+  }
+}
+
+// 7. Validate internal relative Markdown links
+const mdFiles = walkFiles(REPO_ROOT, (_, name) => name.endsWith('.md'));
+const linkRegex = /\[[^\]]+\]\(([^)#\s]+)(?:#[^)\s]+)?\)/g;
+for (const file of mdFiles) {
+  const content = fs.readFileSync(file, 'utf8');
+  const dir = path.dirname(file);
+  let m;
+  while ((m = linkRegex.exec(content)) !== null) {
+    const target = m[1];
+    if (/^(https?:\/\/|mailto:|#)/i.test(target)) continue;
+    const resolved = path.resolve(dir, target);
+    if (!fs.existsSync(resolved)) {
+      fail(`Broken Markdown link in ${toPosix(path.relative(REPO_ROOT, file))}: "${target}"`);
+    }
+  }
+}
+
+// Summary output
+console.log('AI-Standards Validation Summary');
+console.log(`- JSON Schemas: ${Object.keys(schemas).length}`);
+console.log(`- Standards:    ${foundStandards.size} (${coreIds.size} core, ${stackExtends.size} stack)`);
+console.log(`- AI Skills:    ${foundSkills.size}`);
+console.log(`- Workflows:    ${workflowFiles.length}`);
+console.log(`- Profiles:     ${profileFiles.length}`);
+console.log(`- Markdown:     ${mdFiles.length} files link-checked`);
+
+if (errors.length > 0) {
+  console.error(`\nFAILED with ${errors.length} error(s):`);
+  for (const err of errors) console.error(`  - ${err}`);
+  process.exit(1);
+}
+
+console.log('\nPASSED: 0 errors.');

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module PUBLIC
+  "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+  AI-Standards Baseline Checkstyle Configuration
+  Enforces STD-CODE-001, STD-CODE-002, and STD-JAVA-001.
+-->
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <module name="FileTabCharacter">
+    <property name="eachLine" value="true"/>
+  </module>
+
+  <module name="LineLength">
+    <property name="max" value="120"/>
+    <property name="ignorePattern" value="^package.*|^import.*|https?://"/>
+  </module>
+
+  <module name="TreeWalker">
+    <!-- Naming Conventions (STD-CODE-001 R1, R2) -->
+    <module name="PackageName">
+      <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+    </module>
+    <module name="TypeName"/>
+    <module name="MethodName"/>
+    <module name="ParameterName"/>
+    <module name="LocalVariableName"/>
+    <module name="MemberName"/>
+    <module name="ConstantName"/>
+
+    <!-- Imports Hygiene (STD-CODE-001 R4) -->
+    <module name="AvoidStarImport"/>
+    <module name="UnusedImports"/>
+    <module name="RedundantImport"/>
+
+    <!-- Complexity & Readability (STD-CODE-001 R5) -->
+    <module name="MethodLength">
+      <property name="max" value="60"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="CyclomaticComplexity">
+      <property name="max" value="12"/>
+    </module>
+
+    <!-- Error Handling & Logging Hygiene (STD-CODE-002 R2, STD-JAVA-001 R6) -->
+    <module name="EmptyCatchBlock">
+      <property name="exceptionVariableName" value="expected|ignore"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="format" value="System\.(out|err)\.print"/>
+      <property name="message" value="Violates STD-JAVA-001 R6: Use SLF4J logger instead of System.out/err."/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="format" value="\.printStackTrace\("/>
+      <property name="message" value="Violates STD-JAVA-001 R6: Log exceptions via SLF4J instead of printStackTrace()."/>
+    </module>
+
+    <!-- Structure -->
+    <module name="NeedBraces"/>
+    <module name="EqualsHashCode"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
+  </module>
+</module>

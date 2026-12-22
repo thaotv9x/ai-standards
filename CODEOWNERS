@@ -1,0 +1,34 @@
+# CODEOWNERS for AI-Standards
+# Replace @org/<team-name> placeholders with actual GitHub teams or handles.
+
+# Default owners for repository-wide configuration and root files
+*                                       @org/standards-maintainers
+
+# Governance, schemas, and automation
+/governance/                            @org/standards-maintainers @org/architecture-guild
+/schemas/                               @org/standards-maintainers
+/tools/                                 @org/standards-maintainers @org/platform-engineering
+/.github/                               @org/standards-maintainers
+
+# Core Standards (by domain)
+/standards/core/software-engineering/   @org/standards-maintainers
+/standards/core/architecture/           @org/architecture-guild
+/standards/core/coding/                 @org/standards-maintainers
+/standards/core/database/               @org/data-architecture-guild
+/standards/core/api/                    @org/architecture-guild
+/standards/core/security/               @org/security-guild
+/standards/core/testing/                @org/qa-engineering-guild
+
+# Technology Stack Overlays
+/standards/stacks/java-spring-boot/     @org/java-guild
+/standards/stacks/angular/              @org/frontend-guild
+/standards/stacks/database/             @org/data-architecture-guild
+/standards/stacks/unity-csharp/         @org/unity-guild
+
+# AI Enablement, Workflows, Templates, Profiles & Adapters
+/ai/                                    @org/standards-maintainers @org/ai-enablement-guild
+/workflows/                             @org/standards-maintainers
+/templates/                             @org/standards-maintainers
+/profiles/                              @org/standards-maintainers @org/architecture-guild
+/adapters/                              @org/ai-enablement-guild
+/configs/                               @org/platform-engineering

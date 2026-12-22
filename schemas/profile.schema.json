@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-standards.local/schemas/profile.schema.json",
+  "title": "AI-Standards Project Profile Schema",
+  "description": "Validates reusable project profile bundles under profiles/*.yaml.",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "description",
+    "stacks",
+    "include"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 240
+    },
+    "extends_profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "stacks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "java-spring-boot",
+          "angular",
+          "postgresql",
+          "sqlserver",
+          "oracle",
+          "mysql",
+          "unity-csharp"
+        ]
+      }
+    },
+    "include": {
+      "type": "object",
+      "required": ["core_domains", "stacks"],
+      "additionalProperties": false,
+      "properties": {
+        "core_domains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "software-engineering",
+              "architecture",
+              "coding",
+              "database",
+              "api",
+              "security",
+              "testing"
+            ]
+          }
+        },
+        "stacks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "workflows": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "templates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "configs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recommended_adapters": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["agents-md", "antigravity", "claude"]
+      }
+    }
+  }
+}

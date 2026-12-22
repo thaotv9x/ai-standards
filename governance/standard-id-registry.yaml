@@ -1,0 +1,259 @@
+# Central Registry of Standard ID Namespaces and Allocated IDs
+# Update this file whenever a new standard document is introduced.
+
+schema_version: "1.0.0"
+
+namespaces:
+  # Core Standards (Universal, Language-Agnostic)
+  STD-SE:
+    domain: software-engineering
+    layer: core
+    path: standards/core/software-engineering
+    description: SDLC, Git workflow, branching, commits, code review, and engineering documentation
+  STD-ARCH:
+    domain: architecture
+    layer: core
+    path: standards/core/architecture
+    description: System modularity, layering, boundaries, NFRs, resilience, and observability
+  STD-CODE:
+    domain: coding
+    layer: core
+    path: standards/core/coding
+    description: Universal coding principles, naming, error handling, logging, and maintainability
+  STD-DB:
+    domain: database
+    layer: core
+    path: standards/core/database
+    description: Data modeling, naming, indexing, transactions, migrations, and lifecycle
+  STD-API:
+    domain: api
+    layer: core
+    path: standards/core/api
+    description: API contracts, REST/event semantics, versioning, error models, pagination, and compatibility
+  STD-SEC:
+    domain: security
+    layer: core
+    path: standards/core/security
+    description: Authentication, authorization, secrets, OWASP controls, supply chain, and AI safety
+  STD-TEST:
+    domain: testing
+    layer: core
+    path: standards/core/testing
+    description: Test strategy, pyramid, determinism, data isolation, contract testing, and quality gates
+
+  # Technology Stack Overlays
+  STD-JAVA:
+    domain: coding
+    layer: stack
+    stack: java-spring-boot
+    path: standards/stacks/java-spring-boot
+    description: Java and Spring Boot conventions, architecture, persistence, and testing
+  STD-ANG:
+    domain: coding
+    layer: stack
+    stack: angular
+    path: standards/stacks/angular
+    description: Angular and TypeScript conventions, components, state, reactivity, and testing
+  STD-PG:
+    domain: database
+    layer: stack
+    stack: postgresql
+    path: standards/stacks/database/postgresql
+    description: PostgreSQL-specific schema, indexing, query, and migration standards
+  STD-MSSQL:
+    domain: database
+    layer: stack
+    stack: sqlserver
+    path: standards/stacks/database/sqlserver
+    description: Microsoft SQL Server-specific schema, indexing, T-SQL, and migration standards
+  STD-ORA:
+    domain: database
+    layer: stack
+    stack: oracle
+    path: standards/stacks/database/oracle
+    description: Oracle Database-specific schema, PL/SQL, indexing, and migration standards
+  STD-MYSQL:
+    domain: database
+    layer: stack
+    stack: mysql
+    path: standards/stacks/database/mysql
+    description: MySQL / MariaDB-specific InnoDB, indexing, charset, and migration standards
+  STD-UNITY:
+    domain: coding
+    layer: stack
+    stack: unity-csharp
+    path: standards/stacks/unity-csharp
+    description: Unity and C# architecture, lifecycle, memory/GC performance, assets, and testing
+
+  # AI Enablement, Workflows & Governance Artifacts
+  SKL:
+    domain: ai-skills
+    layer: enablement
+    path: ai/skills
+    description: Reusable model-agnostic AI skills
+  WF:
+    domain: workflows
+    layer: enablement
+    path: workflows
+    description: Human + AI software engineering workflows
+  ADR:
+    domain: governance
+    layer: governance
+    path: governance/adrs
+    description: Architecture Decision Records for AI-Standards
+  RFC:
+    domain: governance
+    layer: governance
+    path: governance/rfcs
+    description: Request for Comments for MAJOR or cross-cutting changes
+
+allocated:
+  adrs:
+    - id: ADR-0001
+      title: Five-Layer Architecture and Three-Tier Standards Inheritance Model
+      path: governance/adrs/ADR-0001-architecture-and-three-tier-standards.md
+      status: active
+  standards:
+    - id: STD-SE-001
+      title: Git Branching and Commit Conventions
+      path: standards/core/software-engineering/STD-SE-001-git-branching-and-commits.md
+      status: active
+    - id: STD-SE-002
+      title: Code Review and Pull Request Standards
+      path: standards/core/software-engineering/STD-SE-002-code-review-and-pull-requests.md
+      status: active
+    - id: STD-ARCH-001
+      title: Modularity and Dependency Boundaries
+      path: standards/core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md
+      status: active
+    - id: STD-ARCH-002
+      title: Reliability, Resilience, and Observability
+      path: standards/core/architecture/STD-ARCH-002-reliability-and-observability.md
+      status: active
+    - id: STD-CODE-001
+      title: Naming, Readability, and Complexity Control
+      path: standards/core/coding/STD-CODE-001-naming-readability-and-complexity.md
+      status: active
+    - id: STD-CODE-002
+      title: Error Handling and Defensive Boundaries
+      path: standards/core/coding/STD-CODE-002-error-handling-and-defensive-boundaries.md
+      status: active
+    - id: STD-DB-001
+      title: Relational Schema Design and Naming Standards
+      path: standards/core/database/STD-DB-001-schema-design-and-naming.md
+      status: active
+    - id: STD-DB-002
+      title: Database Migrations and Transaction Safety
+      path: standards/core/database/STD-DB-002-migrations-and-transactions.md
+      status: active
+    - id: STD-API-001
+      title: REST API Design, Pagination, and Versioning
+      path: standards/core/api/STD-API-001-rest-design-and-versioning.md
+      status: active
+    - id: STD-API-002
+      title: API Error Contract and Backward Compatibility
+      path: standards/core/api/STD-API-002-api-error-contract-and-compatibility.md
+      status: active
+    - id: STD-SEC-001
+      title: Secrets Management and Configuration Security
+      path: standards/core/security/STD-SEC-001-secrets-and-configuration-security.md
+      status: active
+    - id: STD-SEC-002
+      title: Input Validation, AuthN/AuthZ, OWASP, and AI Security Controls
+      path: standards/core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md
+      status: active
+    - id: STD-TEST-001
+      title: Test Strategy, Pyramid, and Quality Gates
+      path: standards/core/testing/STD-TEST-001-test-strategy-and-pyramid.md
+      status: active
+    - id: STD-TEST-002
+      title: Test Determinism, Speed, and Data Isolation
+      path: standards/core/testing/STD-TEST-002-test-determinism-and-data-isolation.md
+      status: active
+    - id: STD-JAVA-001
+      title: Java and Spring Boot Architecture and Coding Conventions
+      path: standards/stacks/java-spring-boot/STD-JAVA-001-spring-boot-architecture-and-conventions.md
+      status: active
+    - id: STD-JAVA-002
+      title: Spring Data JPA, Transactions, and Testing Standards
+      path: standards/stacks/java-spring-boot/STD-JAVA-002-spring-data-jpa-and-testing.md
+      status: active
+    - id: STD-ANG-001
+      title: Angular Architecture, TypeScript Strictness, and Reactivity
+      path: standards/stacks/angular/STD-ANG-001-angular-architecture-and-reactivity.md
+      status: active
+    - id: STD-ANG-002
+      title: Angular Testing, Performance, and Bundle Budgets
+      path: standards/stacks/angular/STD-ANG-002-angular-testing-and-performance.md
+      status: active
+    - id: STD-PG-001
+      title: PostgreSQL Schema, Indexing, and Safe Migration Standards
+      path: standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md
+      status: active
+    - id: STD-MSSQL-001
+      title: SQL Server Schema, T-SQL, and Safe Migration Standards
+      path: standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md
+      status: active
+    - id: STD-ORA-001
+      title: Oracle Database Schema, PL/SQL, and Safe Migration Standards
+      path: standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md
+      status: active
+    - id: STD-MYSQL-001
+      title: MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards
+      path: standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md
+      status: active
+  skills:
+    - id: SKL-001
+      name: code-review
+      path: ai/skills/core/SKL-001-code-review.md
+      status: active
+    - id: SKL-002
+      name: api-contract-review
+      path: ai/skills/core/SKL-002-api-contract-review.md
+      status: active
+    - id: SKL-003
+      name: security-audit
+      path: ai/skills/core/SKL-003-security-audit.md
+      status: active
+    - id: SKL-004
+      name: tech-spec-authoring
+      path: ai/skills/core/SKL-004-tech-spec-authoring.md
+      status: active
+    - id: SKL-005
+      name: test-design-and-audit
+      path: ai/skills/core/SKL-005-test-design-and-audit.md
+      status: active
+    - id: SKL-006
+      name: spring-boot-jpa-review
+      path: ai/skills/stacks/SKL-006-spring-boot-jpa-review.md
+      status: active
+    - id: SKL-007
+      name: angular-component-review
+      path: ai/skills/stacks/SKL-007-angular-component-review.md
+      status: active
+    - id: SKL-008
+      name: database-migration-review
+      path: ai/skills/stacks/SKL-008-database-migration-review.md
+      status: active
+  workflows:
+    - id: WF-001
+      title: Feature Delivery Workflow
+      path: workflows/feature-delivery.md
+      status: active
+    - id: WF-002
+      title: Bugfix and Root Cause Analysis (RCA) Workflow
+      path: workflows/bugfix-and-rca.md
+      status: active
+    - id: WF-003
+      title: Architecture Review Workflow
+      path: workflows/architecture-review.md
+      status: active
+    - id: WF-004
+      title: Database Migration Workflow
+      path: workflows/database-migration.md
+      status: active
+    - id: WF-005
+      title: Release Readiness Workflow
+      path: workflows/release-readiness.md
+      status: active
+  rfcs: []

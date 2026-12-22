@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-standards.local/schemas/standard.schema.json",
+  "title": "AI-Standards Document Frontmatter Schema",
+  "description": "Validates YAML frontmatter of every core and stack standard document.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "domain",
+    "layer",
+    "stacks",
+    "status",
+    "version",
+    "severity",
+    "extends",
+    "applies_to",
+    "owner",
+    "last_reviewed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^STD-(SE|ARCH|CODE|DB|API|SEC|TEST|JAVA|ANG|PG|MSSQL|ORA|MYSQL|UNITY)-[0-9]{3}$",
+      "description": "Globally unique standard identifier registered in governance/standard-id-registry.yaml."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "software-engineering",
+        "architecture",
+        "coding",
+        "database",
+        "api",
+        "security",
+        "testing"
+      ]
+    },
+    "layer": {
+      "type": "string",
+      "enum": ["core", "stack"]
+    },
+    "stacks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "all",
+          "java-spring-boot",
+          "angular",
+          "postgresql",
+          "sqlserver",
+          "oracle",
+          "mysql",
+          "unity-csharp"
+        ]
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "proposed", "active", "deprecated", "retired"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["must", "should", "may"]
+    },
+    "extends": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^STD-[A-Z]+-[0-9]{3}$"
+      },
+      "description": "Parent Core standard IDs refined by this document."
+    },
+    "applies_to": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 2,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "last_reviewed": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "superseded_by": {
+      "type": "string",
+      "pattern": "^STD-[A-Z]+-[0-9]{3}$"
+    },
+    "sunset_date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "enforcement_configs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Relative paths under configs/ that enforce rules in this standard."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "layer": { "const": "core" } }
+      },
+      "then": {
+        "properties": {
+          "stacks": {
+            "const": ["all"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "deprecated" } }
+      },
+      "then": {
+        "required": ["sunset_date"]
+      }
+    }
+  ]
+}

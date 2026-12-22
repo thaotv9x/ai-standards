@@ -1,0 +1,45 @@
+name: java-spring-boot-service
+version: 1.0.0
+description: Backend service profile for Java Spring Boot services backed by PostgreSQL (override database stack via include_extras if using SQL Server, Oracle, or MySQL).
+stacks:
+  - java-spring-boot
+  - postgresql
+include:
+  core_domains:
+    - software-engineering
+    - architecture
+    - coding
+    - database
+    - api
+    - security
+    - testing
+  stacks:
+    - standards/stacks/java-spring-boot
+    - standards/stacks/database/postgresql
+  skills:
+    - ai/skills/core/SKL-001-code-review.md
+    - ai/skills/core/SKL-002-api-contract-review.md
+    - ai/skills/core/SKL-003-security-audit.md
+    - ai/skills/core/SKL-004-tech-spec-authoring.md
+    - ai/skills/core/SKL-005-test-design-and-audit.md
+    - ai/skills/stacks/SKL-006-spring-boot-jpa-review.md
+    - ai/skills/stacks/SKL-008-database-migration-review.md
+  workflows:
+    - workflows/feature-delivery.md
+    - workflows/bugfix-and-rca.md
+    - workflows/architecture-review.md
+    - workflows/database-migration.md
+    - workflows/release-readiness.md
+  templates:
+    - templates/tech-spec-template.md
+    - templates/adr-template.md
+    - templates/pr-template.md
+    - templates/code-review-checklist.md
+    - templates/test-plan-template.md
+  configs:
+    - configs/java/checkstyle.xml
+    - configs/database/.sqlfluff
+recommended_adapters:
+  - agents-md
+  - antigravity
+  - claude
