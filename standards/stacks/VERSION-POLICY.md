@@ -1,7 +1,7 @@
 # Technology Stack Version Policy
 
-**Verification Date:** `2026-12-22`  
-**Scope:** Centralized version governance for all active Phase 3 Technology Stack Standards (`standards/stacks/`). Individual Stack Standards reference this policy rather than duplicating contradictory version tables.
+- **Verification Date:** `2026-12-22`
+- **Scope:** Centralized version governance for all active Phase 3 Technology Stack Standards (`standards/stacks/`). Individual Stack Standards reference this policy rather than duplicating contradictory version tables.
 
 ## Governance Principles
 
