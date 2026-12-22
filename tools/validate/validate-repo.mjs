@@ -472,6 +472,12 @@ if (fs.existsSync(sandboxCfgPath)) {
     if (!sb.remoteUser || sb.remoteUser === 'root') {
       fail('configs/sandbox/devcontainer.sandbox.json: remoteUser MUST be a non-root user.');
     }
+    if ('excludedHostPathsPolicy' in sb) {
+      fail('configs/sandbox/devcontainer.sandbox.json: MUST NOT include un-enforced custom excludedHostPathsPolicy key.');
+    }
+    if (typeof sb.workspaceMount !== 'string' || sb.workspaceMount.includes('${localWorkspaceFolder}')) {
+      fail('configs/sandbox/devcontainer.sandbox.json: workspaceMount MUST mount staged clean workspace (${localEnv:AI_STANDARDS_STAGED_WORKSPACE}), not raw ${localWorkspaceFolder}.');
+    }
     const runArgs = Array.isArray(sb.runArgs) ? sb.runArgs : [];
     for (const reqArg of ['--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--network=none']) {
       if (!runArgs.includes(reqArg)) {

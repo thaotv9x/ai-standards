@@ -15,6 +15,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractFrontmatter } from '../lib/yaml-lite.mjs';
+import {
+  generateApprovalKeyPair,
+  initApprovalLedger,
+  signApprovalRecord,
+} from '../runtime/approval-store.mjs';
 import { appendAuditRecord, verifyAuditChain } from '../runtime/audit-logger.mjs';
 import {
   detectWorkflowCycles,
@@ -182,46 +187,69 @@ try {
   const IMPL_SHA = 'a1b2c3d';
   const NOW = '2026-12-22T11:00:00Z';
 
-  // External Human Controller Approvals (NEVER self-minted by Agents)
-  const designApproval = {
-    decision_id: 'APR-2026-PM-001',
-    task_id: 'TSK-PM-003',
-    workflow_id: 'WF-001',
-    action_type: 'design-sign-off',
-    target_resource: 'specs/pm-tech-spec.md',
-    commit_or_migration_id: BASE_SHA,
-    environment: 'staging',
-    approved_at_utc: '2026-12-22T10:15:00Z',
-    expires_at_utc: '2026-12-22T18:00:00Z',
-    issued_by: 'human-principal-architect',
-    issuer_type: 'human-controller',
+  // External Human Controller Ed25519 Keypair + Durable Ledger (private key kept outside Agent scope)
+  const controllerKey = generateApprovalKeyPair();
+  const trustedKeyRegistry = {
+    'KEY-HUMAN-E2E-01': {
+      public_key_pem: controllerKey.publicKeyPem,
+      status: 'active',
+      allowed_issuer_types: ['human-controller', 'github-codeowners'],
+      allowed_issuers: ['human-principal-architect', 'human-dba-owner', 'human-codeowner'],
+    },
   };
-  const ddlApproval = {
-    decision_id: 'APR-2026-PM-002',
-    task_id: 'TSK-PM-005',
-    workflow_id: 'WF-001',
-    action_type: 'production-ddl',
-    target_resource: 'db/migrations/V005__create_projects.sql',
-    commit_or_migration_id: IMPL_SHA,
-    environment: 'staging',
-    approved_at_utc: '2026-12-22T10:30:00Z',
-    expires_at_utc: '2026-12-22T18:00:00Z',
-    issued_by: 'human-dba-owner',
-    issuer_type: 'human-controller',
-  };
-  const finalMergeApproval = {
-    decision_id: 'APR-2026-PM-003',
-    task_id: 'TSK-PM-011',
-    workflow_id: 'WF-001',
-    action_type: 'pr-merge',
-    target_resource: 'pull-request/pm-projects-api',
-    commit_or_migration_id: IMPL_SHA,
-    environment: 'production',
-    approved_at_utc: '2026-12-22T10:55:00Z',
-    expires_at_utc: '2026-12-22T18:00:00Z',
-    issued_by: 'human-codeowner',
-    issuer_type: 'github-codeowners',
-  };
+  const approvalLedgerDir = initApprovalLedger(path.join(tmpDir, 'approval-ledger'));
+
+  const designApproval = signApprovalRecord(
+    {
+      decision_id: 'APR-2026-PM-001',
+      issued_by: 'human-principal-architect',
+      issuer_type: 'human-controller',
+      task_id: 'TSK-PM-003',
+      workflow_id: 'WF-001',
+      action: 'design-sign-off',
+      target: 'specs/pm-tech-spec.md',
+      commit_or_migration: BASE_SHA,
+      environment: 'staging',
+      issued_at: '2026-12-22T10:15:00Z',
+      expires_at: '2026-12-22T18:00:00Z',
+      signing_key_id: 'KEY-HUMAN-E2E-01',
+    },
+    { privateKeyPem: controllerKey.privateKeyPem, signingKeyId: 'KEY-HUMAN-E2E-01' }
+  );
+  const ddlApproval = signApprovalRecord(
+    {
+      decision_id: 'APR-2026-PM-002',
+      issued_by: 'human-dba-owner',
+      issuer_type: 'human-controller',
+      task_id: 'TSK-PM-005',
+      workflow_id: 'WF-001',
+      action: 'production-ddl',
+      target: 'db/migrations/V005__create_projects.sql',
+      commit_or_migration: IMPL_SHA,
+      environment: 'staging',
+      issued_at: '2026-12-22T10:30:00Z',
+      expires_at: '2026-12-22T18:00:00Z',
+      signing_key_id: 'KEY-HUMAN-E2E-01',
+    },
+    { privateKeyPem: controllerKey.privateKeyPem, signingKeyId: 'KEY-HUMAN-E2E-01' }
+  );
+  const finalMergeApproval = signApprovalRecord(
+    {
+      decision_id: 'APR-2026-PM-003',
+      issued_by: 'human-codeowner',
+      issuer_type: 'github-codeowners',
+      task_id: 'TSK-PM-011',
+      workflow_id: 'WF-001',
+      action: 'pr-merge',
+      target: 'pull-request/pm-projects-api',
+      commit_or_migration: IMPL_SHA,
+      environment: 'production',
+      issued_at: '2026-12-22T10:55:00Z',
+      expires_at: '2026-12-22T18:00:00Z',
+      signing_key_id: 'KEY-HUMAN-E2E-01',
+    },
+    { privateKeyPem: controllerKey.privateKeyPem, signingKeyId: 'KEY-HUMAN-E2E-01' }
+  );
 
   function runPositiveStep(stepNum, name, handoffArgs, auditEntry) {
     const res = verifyHandoff({ workflowContract: wfContractPM, workflowGraph: VALID_DAG, ...handoffArgs });
@@ -296,7 +324,7 @@ try {
         { status: 'A', path: 'adr/ADR-0012-projects.md' },
       ],
       approvalRecord: designApproval,
-      approvalCheckOptions: { expectedTarget: 'specs/pm-tech-spec.md', nowUtc: NOW },
+      approvalCheckOptions: { expectedTarget: 'specs/pm-tech-spec.md', expectedEnvironment: 'staging', trustedKeyRegistry, ledgerDir: approvalLedgerDir, nowUtc: NOW },
     },
     { task_id: 'TSK-PM-003', workflow_id: 'WF-003', agent_id: 'HUMAN-OWNER', stage: 'architecture-design', model_tier: 'human', commit_sha: BASE_SHA, tools_invoked: ['hitl.approve'], standards_cited: ['STD-ARCH-001', 'STD-API-001'], result_status: 'APPROVED', approval_decision_id: 'APR-2026-PM-001', summary: 'Human architect approved spec and ADR-0012.' }
   );
@@ -332,7 +360,7 @@ try {
       changedEntries: [{ status: 'A', path: 'db/migrations/V005__create_projects.sql' }],
       appliedMigrations: ['db/migrations/V001__init.sql'],
       approvalRecord: ddlApproval,
-      approvalCheckOptions: { expectedTarget: 'db/migrations/V005__create_projects.sql', nowUtc: NOW },
+      approvalCheckOptions: { expectedTarget: 'db/migrations/V005__create_projects.sql', expectedEnvironment: 'staging', trustedKeyRegistry, ledgerDir: approvalLedgerDir, nowUtc: NOW },
     },
     { task_id: 'TSK-PM-005', workflow_id: 'WF-004', agent_id: 'AGT-005', stage: 'database-migration-plan', model_tier: 'tier-coding-balanced', commit_sha: IMPL_SHA, tools_invoked: ['fs.write.scoped', 'db.ephemeral.exec'], standards_cited: ['STD-DB-002', 'STD-PG-001'], exit_codes: [0], result_status: 'APPROVED', approval_decision_id: 'APR-2026-PM-002', summary: 'V005 dry-run verified and DBA approved.' }
   );
@@ -456,7 +484,7 @@ try {
       nextStage: 'COMPLETE',
       changedEntries: [],
       approvalRecord: finalMergeApproval,
-      approvalCheckOptions: { expectedTarget: 'pull-request/pm-projects-api', expectedEnvironment: 'production', nowUtc: NOW },
+      approvalCheckOptions: { expectedTarget: 'pull-request/pm-projects-api', expectedEnvironment: 'production', trustedKeyRegistry, ledgerDir: approvalLedgerDir, nowUtc: NOW },
     },
     { task_id: 'TSK-PM-011', workflow_id: 'WF-007', agent_id: 'HUMAN-OWNER', stage: 'parallel-review', model_tier: 'human', commit_sha: IMPL_SHA, tools_invoked: ['hitl.approve'], standards_cited: ['STD-SE-002'], result_status: 'APPROVED', approval_decision_id: 'APR-2026-PM-003', summary: 'Human reviewer approved PR for merge.' }
   );

@@ -83,6 +83,6 @@
 | Profiles | [profiles/README.md](profiles/README.md) | Accepted (Phase 4 — 8 profiles synced & CI-verified in Phase 5) |
 | AI Tool Adapters | [adapters/README.md](adapters/README.md) | Accepted v2.0.0 (`agents-md`, `antigravity`, `claude`; stale cleanup hardened in Phase 5) |
 | Executable Configs | [configs/README.md](configs/README.md) | Accepted Phase 3 (Java Checkstyle, Angular TS/ESLint, SQLFluff; Unity Deferred) |
-| Host Sandbox Reference Templates | [configs/sandbox/README.md](configs/sandbox/README.md) | Implemented (Opt-in Devcontainer & `PreToolUse` hook; Host Sandbox `NOT VERIFIED` locally; Pending Phase 5 Acceptance) |
-| JSON Schemas | [schemas/README.md](schemas/README.md) | 9 Draft 2020-12 schemas (Phase 1 + Phase 4 + `audit-record.schema.json` in Phase 5) |
-| Automation, Runtime & Eval Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo`, `test-phase4-contracts`, `test-adapter-sync`, `test-runtime-guards`, `sync-standards`, `verify-handoff`, `audit-logger`, `run-e2e-simulation`, `run-offline-eval`; Pending Phase 5 Acceptance) |
+| Host Sandbox Reference Templates | [configs/sandbox/README.md](configs/sandbox/README.md) | Implemented (Clean workspace stager, standard Devcontainer, opt-in `PreToolUse` hook; Host Container `NOT VERIFIED` locally; Pending Phase 5 Re-Audit) |
+| JSON Schemas | [schemas/README.md](schemas/README.md) | 10 Draft 2020-12 schemas (Phase 1 + Phase 4 + `audit-record` & `approval-record` in Phase 5) |
+| Automation, Runtime & Eval Tools | [tools/README.md](tools/README.md) | Implemented (`validate-repo`, `test-phase4-contracts`, `test-adapter-sync`, `test-runtime-guards`, `test-security-remediation`, `sync-standards`, `approval-store`, `verify-handoff`, `audit-logger`, `run-e2e-simulation`, `run-offline-eval`; Pending Phase 5 Re-Audit) |

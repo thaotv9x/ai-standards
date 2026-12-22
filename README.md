@@ -19,7 +19,7 @@ L5. Distribution & Runtime      -> Consumer manifests, Sync CLI (manifest-owned 
 L4. Adapter & Packaging         -> 8 Profiles (profiles/*.yaml) & 3 AI tool adapters v2.0.0 (adapters/*)
 L3. AI Enablement & Evaluation  -> 8 Agents (ai/agents/), 11 Skills (ai/skills/), 7 Workflows, E2E Simulator, Offline Eval Harness, 12 Templates
 L2. Standards Knowledge         -> 16 Core standards (standards/core/) & 15 Tech stack overlays (standards/stacks/)
-L1. Governance & Metadata       -> Policies, RFCs, ADRs, ID registry, 9 JSON schemas (Draft 2020-12), validators
+L1. Governance & Metadata       -> Policies, RFCs, ADRs, ID registry, 10 JSON schemas (Draft 2020-12), validators
 ```
 
 See [ADR-0001](governance/adrs/ADR-0001-architecture-and-three-tier-standards.md) for the architectural rationale.
@@ -38,7 +38,7 @@ See [ADR-0001](governance/adrs/ADR-0001-architecture-and-three-tier-standards.md
 | `profiles/` | 8 composable bundles mapping core + stack standards, agents, skills, workflows, templates, and configs |
 | `adapters/` | Deterministic v2.0.0 target projections (`agents-md`, `antigravity`, `claude`) |
 | `configs/` | Executable configs (Java Checkstyle, Angular TS/ESLint, SQLFluff), opt-in sandbox references (`configs/sandbox/`), and deferred `unity/` |
-| `schemas/` | 9 JSON Schemas (Draft 2020-12) validating standards, agents, skills, workflows, profiles, manifests, MCP policy, Task/Result Envelopes, and Audit Records |
+| `schemas/` | 10 JSON Schemas (Draft 2020-12) validating standards, agents, skills, workflows, profiles, manifests, MCP policy, Task/Result Envelopes, Signed Approvals, and Audit Records |
 | `tools/` | Zero-dependency validation, adapter regression tests, runtime guards, tamper-evident audit logger, offline E2E simulator, evaluation harness, and sync CLI |
 
 ## Phase Implementation & Acceptance Status

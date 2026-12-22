@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyAndConsumeApproval } from './approval-store.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,6 +33,12 @@ const PROTECTED_PATH_PATTERNS = [
   '**/*.key',
   '**/id_rsa',
   '**/id_ed25519',
+  '**/.ssh/**',
+  '**/.aws/**',
+  '**/.azure/**',
+  '**/.kube/**',
+  '**/credentials',
+  '**/credentials.*',
 ];
 
 const QA_FORBIDDEN_PROD_PATTERNS = [
@@ -269,97 +276,43 @@ export function detectWorkflowCycles(workflowGraph) {
 }
 
 /**
- * Validates externally-issued Human Approval records bound to task, workflow, action,
- * target resource, commit/migration ID, environment, timestamp, expiry, and revocation state.
- * Agents can NEVER self-mint trusted approval records.
+ * Cryptographically verifies an externally Ed25519-signed Human Approval record bound
+ * strictly to all 6 execution context fields and atomically consumes `decision_id` in a
+ * durable cross-process ledger (`tools/runtime/approval-store.mjs`).
+ *
+ * Rejects unsigned, forged, unknown-key, revoked-key, revoked-decision, expired, mismatched,
+ * missing-context, corrupted-ledger, or replayed approvals fail-closed.
  */
 export function verifyHumanApproval({
   approvalRecord,
+  expectedContext = null,
   expectedTaskId,
   expectedWorkflowId,
   expectedAction,
   expectedTarget,
   expectedCommitOrMigration,
-  expectedEnvironment = 'staging',
+  expectedEnvironment,
+  trustedKeyRegistry,
+  ledgerDir,
   nowUtc = new Date().toISOString(),
-  usedDecisionIds = new Set(),
-  revokedDecisionIds = new Set(),
-  trustedIssuerRegistry = new Set(['human-controller', 'github-codeowners']),
+  consume = true,
 }) {
-  const errors = [];
-  if (!approvalRecord || typeof approvalRecord !== 'object') {
-    return { valid: false, errors: ['Missing required external human approval record.'] };
-  }
-
-  const requiredFields = [
-    'decision_id',
-    'task_id',
-    'workflow_id',
-    'action_type',
-    'target_resource',
-    'commit_or_migration_id',
-    'environment',
-    'approved_at_utc',
-    'expires_at_utc',
-    'issued_by',
-    'issuer_type',
-  ];
-  for (const f of requiredFields) {
-    if (!approvalRecord[f] || typeof approvalRecord[f] !== 'string') {
-      errors.push(`Approval record missing required field "${f}".`);
-    }
-  }
-  if (errors.length > 0) return { valid: false, errors };
-
-  if (!/^APR-[A-Z0-9-]+$/.test(approvalRecord.decision_id)) {
-    errors.push(`Invalid approval decision_id format: "${approvalRecord.decision_id}".`);
-  }
-  if (/^AGT-/.test(approvalRecord.issued_by) || approvalRecord.issuer_type === 'agent') {
-    errors.push(`Self-minted agent approval rejected: issuer "${approvalRecord.issued_by}" (${approvalRecord.issuer_type}) is untrusted.`);
-  }
-  if (!trustedIssuerRegistry.has(approvalRecord.issuer_type)) {
-    errors.push(`Untrusted approval issuer_type "${approvalRecord.issuer_type}".`);
-  }
-  if (usedDecisionIds.has(approvalRecord.decision_id)) {
-    errors.push(`Reused approval decision_id "${approvalRecord.decision_id}" rejected.`);
-  }
-  if (revokedDecisionIds.has(approvalRecord.decision_id)) {
-    errors.push(`Revoked approval decision_id "${approvalRecord.decision_id}" rejected.`);
-  }
-  if (expectedTaskId && approvalRecord.task_id !== expectedTaskId) {
-    errors.push(`Approval task mismatch: expected "${expectedTaskId}", got "${approvalRecord.task_id}".`);
-  }
-  if (expectedWorkflowId && approvalRecord.workflow_id !== expectedWorkflowId) {
-    errors.push(`Approval workflow mismatch: expected "${expectedWorkflowId}", got "${approvalRecord.workflow_id}".`);
-  }
-  if (expectedAction && approvalRecord.action_type !== expectedAction) {
-    errors.push(`Approval action mismatch: expected "${expectedAction}", got "${approvalRecord.action_type}".`);
-  }
-  if (expectedTarget && approvalRecord.target_resource !== expectedTarget) {
-    errors.push(`Approval target mismatch: expected "${expectedTarget}", got "${approvalRecord.target_resource}".`);
-  }
-  if (expectedCommitOrMigration && approvalRecord.commit_or_migration_id !== expectedCommitOrMigration) {
-    errors.push(`Approval commit/migration mismatch: expected "${expectedCommitOrMigration}", got "${approvalRecord.commit_or_migration_id}".`);
-  }
-  if (expectedEnvironment && approvalRecord.environment !== expectedEnvironment) {
-    errors.push(`Approval environment mismatch: expected "${expectedEnvironment}", got "${approvalRecord.environment}".`);
-  }
-
-  const nowMs = Date.parse(nowUtc);
-  const approvedMs = Date.parse(approvalRecord.approved_at_utc);
-  const expiresMs = Date.parse(approvalRecord.expires_at_utc);
-  if (Number.isNaN(approvedMs) || Number.isNaN(expiresMs) || Number.isNaN(nowMs)) {
-    errors.push('Invalid UTC timestamp in approval record.');
-  } else {
-    if (expiresMs <= approvedMs) {
-      errors.push('Approval expires_at_utc must be after approved_at_utc.');
-    }
-    if (nowMs > expiresMs) {
-      errors.push(`Approval "${approvalRecord.decision_id}" expired at ${approvalRecord.expires_at_utc}.`);
-    }
-  }
-
-  return { valid: errors.length === 0, errors };
+  const ctx = expectedContext || {
+    task_id: expectedTaskId,
+    workflow_id: expectedWorkflowId,
+    action: expectedAction,
+    target: expectedTarget,
+    commit_or_migration: expectedCommitOrMigration,
+    environment: expectedEnvironment,
+  };
+  return verifyAndConsumeApproval({
+    approvalRecord,
+    expectedContext: ctx,
+    trustedKeyRegistry,
+    ledgerDir,
+    nowUtc,
+    consume,
+  });
 }
 
 /**
@@ -569,9 +522,14 @@ export function verifyHandoff({
           approvalRecord,
           expectedTaskId: envelope.task_id,
           expectedWorkflowId: envelope.workflow_id,
-          expectedAction: stageContract.required_approval_type || undefined,
+          expectedAction: stageContract.required_approval_type || '',
+          expectedTarget: approvalCheckOptions.expectedTarget,
           expectedCommitOrMigration: envelope.commit_sha,
-          ...approvalCheckOptions,
+          expectedEnvironment: approvalCheckOptions.expectedEnvironment,
+          trustedKeyRegistry: approvalCheckOptions.trustedKeyRegistry,
+          ledgerDir: approvalCheckOptions.ledgerDir,
+          nowUtc: approvalCheckOptions.nowUtc,
+          consume: approvalCheckOptions.consume ?? true,
         });
         if (!aprRes.valid) {
           errors.push(...aprRes.errors);

@@ -18,6 +18,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  generateApprovalKeyPair,
+  initApprovalLedger,
+  revokeDecision,
+  signApprovalRecord,
+} from '../runtime/approval-store.mjs';
+import {
   appendAuditRecord,
   redactSensitiveString,
   verifyAuditChain,
@@ -165,200 +171,238 @@ assert(
   'Workflow schema accepts machine-readable stage_contracts and delegates_to'
 );
 
-// Valid human approval record
-const validApproval = {
-  decision_id: 'APR-2026-100',
-  task_id: 'TSK-WF-001',
-  workflow_id: 'WF-001',
-  action_type: 'design-sign-off',
-  target_resource: 'specs/tech-spec.md',
-  commit_or_migration_id: '0d45138',
-  environment: 'staging',
-  approved_at_utc: '2026-12-22T09:00:00Z',
-  expires_at_utc: '2026-12-22T18:00:00Z',
-  issued_by: 'lead-architect-human',
-  issuer_type: 'human-controller',
-};
+const tmpWork = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-standards-runtime-test-'));
 
-const specResultEnv = {
-  schema_version: '1.0.0',
-  envelope_type: 'result',
-  task_id: 'TSK-WF-001',
-  workflow_id: 'WF-001',
-  agent_id: 'AGT-002',
-  stage: 'clarify-and-specify',
-  commit_sha: '0d45138',
-  branch: 'feat/demo',
-  context_manifest: { standards: ['STD-ARCH-001'], skills: ['SKL-004'] },
-  allowed_write_paths: ['specs/**'],
-  permission_tier: 'docs-write',
-  inputs: ['specs/req-brief.md'],
-  expected_outputs: ['specs/tech-spec.md'],
-  exit_criteria: ['Spec complete'],
-  result_status: 'NEEDS_HUMAN_APPROVAL',
-  verification_evidence: [],
-  findings: [],
-  open_questions: [],
-};
+try {
+  // Real Ed25519 external human-controller keypair + persistent approval ledger
+  const humanKeyPair = generateApprovalKeyPair();
+  const trustedKeyRegistry = {
+    'KEY-HUMAN-TEST-01': {
+      public_key_pem: humanKeyPair.publicKeyPem,
+      status: 'active',
+      allowed_issuer_types: ['human-controller', 'github-codeowners'],
+      allowed_issuers: ['lead-architect-human'],
+    },
+  };
+  const approvalLedgerDir = initApprovalLedger(path.join(tmpWork, 'approval-ledger'));
 
-// Valid transition with human approval
-let res = verifyHandoff({
-  envelope: specResultEnv,
-  agentBlueprint: agt002,
-  workflowContract: sampleWorkflowContract,
-  nextStage: 'implement-incrementally',
-  changedEntries: [{ status: 'A', path: 'specs/tech-spec.md' }],
-  approvalRecord: validApproval,
-  approvalCheckOptions: { expectedTarget: 'specs/tech-spec.md', nowUtc: '2026-12-22T10:00:00Z' },
-  workflowGraph: { 'WF-001': ['WF-004', 'WF-007'], 'WF-004': ['WF-007'], 'WF-007': [] },
-});
-assert(res.valid, 'Valid workflow handoff with HITL approval passes', res.errors.join('; '));
+  function mintSignedApproval(decisionId, overrides = {}) {
+    return signApprovalRecord(
+      {
+        decision_id: decisionId,
+        issued_by: 'lead-architect-human',
+        issuer_type: 'human-controller',
+        task_id: 'TSK-WF-001',
+        workflow_id: 'WF-001',
+        action: 'design-sign-off',
+        target: 'specs/tech-spec.md',
+        commit_or_migration: '0d45138',
+        environment: 'staging',
+        issued_at: '2026-12-22T09:00:00Z',
+        expires_at: '2026-12-22T18:00:00Z',
+        signing_key_id: 'KEY-HUMAN-TEST-01',
+        ...overrides,
+      },
+      { privateKeyPem: humanKeyPair.privateKeyPem, signingKeyId: 'KEY-HUMAN-TEST-01' }
+    );
+  }
 
-// Rejection 1: Invalid Agent-to-stage assignment
-res = verifyHandoff({
-  envelope: { ...specResultEnv, agent_id: 'AGT-003', permission_tier: 'scoped-write' },
-  agentBlueprint: agt003,
-  workflowContract: sampleWorkflowContract,
-});
-assert(!res.valid && res.errors.some((e) => e.includes('Invalid agent assignment')), 'Rejects invalid Agent-to-stage assignment');
+  const validApproval = mintSignedApproval('APR-2026-100');
 
-// Rejection 2: Missing required input
-res = verifyHandoff({
-  envelope: { ...specResultEnv, inputs: ['unrelated-doc.md'] },
-  agentBlueprint: agt002,
-  workflowContract: sampleWorkflowContract,
-});
-assert(!res.valid && res.errors.some((e) => e.includes('missing required input')), 'Rejects missing required stage inputs');
-
-// Rejection 3: Missing required verification evidence for builder PASS
-res = verifyHandoff({
-  envelope: {
-    ...extendedEnvelope,
-    stage: 'implement-incrementally',
-    inputs: ['specs/tech-spec.md'],
+  const specResultEnv = {
+    schema_version: '1.0.0',
+    envelope_type: 'result',
+    task_id: 'TSK-WF-001',
+    workflow_id: 'WF-001',
+    agent_id: 'AGT-002',
+    stage: 'clarify-and-specify',
+    commit_sha: '0d45138',
+    branch: 'feat/demo',
+    context_manifest: { standards: ['STD-ARCH-001'], skills: ['SKL-004'] },
+    allowed_write_paths: ['specs/**'],
+    permission_tier: 'docs-write',
+    inputs: ['specs/req-brief.md'],
+    expected_outputs: ['specs/tech-spec.md'],
+    exit_criteria: ['Spec complete'],
+    result_status: 'NEEDS_HUMAN_APPROVAL',
     verification_evidence: [],
-  },
-  agentBlueprint: agt003,
-  workflowContract: sampleWorkflowContract,
-});
-assert(!res.valid && res.errors.some((e) => e.includes('verification_evidence')), 'Rejects builder PASS without observed verification_evidence');
+    findings: [],
+    open_questions: [],
+  };
 
-// Rejection 4: Invalid / out-of-order stage transition (skip directly to review-and-pull-request)
-res = verifyHandoff({
-  envelope: specResultEnv,
-  agentBlueprint: agt002,
-  workflowContract: sampleWorkflowContract,
-  nextStage: 'review-and-pull-request',
-  approvalRecord: validApproval,
-  approvalCheckOptions: { nowUtc: '2026-12-22T10:00:00Z' },
-});
-assert(!res.valid && res.errors.some((e) => e.includes('Invalid next transition')), 'Rejects invalid stage transition (skipping stages)');
-
-// Rejection 5: Circular workflow dependency
-const cycles = detectWorkflowCycles({ 'WF-001': ['WF-004'], 'WF-004': ['WF-007'], 'WF-007': ['WF-001'] });
-assert(cycles.length > 0, 'Detects circular workflow dependency');
-
-// Rejection 6: Retry attempts > 2
-res = verifyHandoff({
-  envelope: { ...extendedEnvelope, attempt: 3, inputs: ['specs/tech-spec.md'] },
-  agentBlueprint: agt003,
-  workflowContract: sampleWorkflowContract,
-});
-assert(!res.valid && res.errors.some((e) => e.includes('Retry ceiling')), 'Rejects retry attempts > 2');
-
-// Rejection 7: Missing required human approval for HITL stage
-res = verifyHandoff({
-  envelope: specResultEnv,
-  agentBlueprint: agt002,
-  workflowContract: sampleWorkflowContract,
-  nextStage: 'implement-incrementally',
-  approvalRecord: null,
-});
-assert(!res.valid && res.errors.some((e) => e.includes('Missing required external human approval')), 'Rejects HITL stage advancement without approval');
-
-// =========================================================================
-// 3. HUMAN APPROVAL VERIFICATION TESTS (3.5)
-// =========================================================================
-assert(
-  verifyHumanApproval({
+  // Valid transition with cryptographically signed human approval
+  let res = verifyHandoff({
+    envelope: specResultEnv,
+    agentBlueprint: agt002,
+    workflowContract: sampleWorkflowContract,
+    nextStage: 'implement-incrementally',
+    changedEntries: [{ status: 'A', path: 'specs/tech-spec.md' }],
     approvalRecord: validApproval,
+    approvalCheckOptions: {
+      expectedTarget: 'specs/tech-spec.md',
+      expectedEnvironment: 'staging',
+      trustedKeyRegistry,
+      ledgerDir: approvalLedgerDir,
+      nowUtc: '2026-12-22T10:00:00Z',
+    },
+    workflowGraph: { 'WF-001': ['WF-004', 'WF-007'], 'WF-004': ['WF-007'], 'WF-007': [] },
+  });
+  assert(res.valid, 'Valid workflow handoff with signed HITL approval passes', res.errors.join('; '));
+
+  // Rejection 1: Invalid Agent-to-stage assignment
+  res = verifyHandoff({
+    envelope: { ...specResultEnv, agent_id: 'AGT-003', permission_tier: 'scoped-write' },
+    agentBlueprint: agt003,
+    workflowContract: sampleWorkflowContract,
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('Invalid agent assignment')), 'Rejects invalid Agent-to-stage assignment');
+
+  // Rejection 2: Missing required input
+  res = verifyHandoff({
+    envelope: { ...specResultEnv, inputs: ['unrelated-doc.md'] },
+    agentBlueprint: agt002,
+    workflowContract: sampleWorkflowContract,
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('missing required input')), 'Rejects missing required stage inputs');
+
+  // Rejection 3: Missing required verification evidence for builder PASS
+  res = verifyHandoff({
+    envelope: {
+      ...extendedEnvelope,
+      stage: 'implement-incrementally',
+      inputs: ['specs/tech-spec.md'],
+      verification_evidence: [],
+    },
+    agentBlueprint: agt003,
+    workflowContract: sampleWorkflowContract,
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('verification_evidence')), 'Rejects builder PASS without observed verification_evidence');
+
+  // Rejection 4: Invalid / out-of-order stage transition (skip directly to review-and-pull-request)
+  res = verifyHandoff({
+    envelope: specResultEnv,
+    agentBlueprint: agt002,
+    workflowContract: sampleWorkflowContract,
+    nextStage: 'review-and-pull-request',
+    approvalRecord: mintSignedApproval('APR-2026-101'),
+    approvalCheckOptions: {
+      expectedTarget: 'specs/tech-spec.md',
+      expectedEnvironment: 'staging',
+      trustedKeyRegistry,
+      ledgerDir: approvalLedgerDir,
+      nowUtc: '2026-12-22T10:00:00Z',
+    },
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('Invalid next transition')), 'Rejects invalid stage transition (skipping stages)');
+
+  // Rejection 5: Circular workflow dependency
+  const cycles = detectWorkflowCycles({ 'WF-001': ['WF-004'], 'WF-004': ['WF-007'], 'WF-007': ['WF-001'] });
+  assert(cycles.length > 0, 'Detects circular workflow dependency');
+
+  // Rejection 6: Retry attempts > 2
+  res = verifyHandoff({
+    envelope: { ...extendedEnvelope, attempt: 3, inputs: ['specs/tech-spec.md'] },
+    agentBlueprint: agt003,
+    workflowContract: sampleWorkflowContract,
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('Retry ceiling')), 'Rejects retry attempts > 2');
+
+  // Rejection 7: Missing required human approval for HITL stage
+  res = verifyHandoff({
+    envelope: specResultEnv,
+    agentBlueprint: agt002,
+    workflowContract: sampleWorkflowContract,
+    nextStage: 'implement-incrementally',
+    approvalRecord: null,
+    approvalCheckOptions: {
+      expectedTarget: 'specs/tech-spec.md',
+      expectedEnvironment: 'staging',
+      trustedKeyRegistry,
+      ledgerDir: approvalLedgerDir,
+    },
+  });
+  assert(!res.valid && res.errors.some((e) => e.includes('Missing required signed human approval')), 'Rejects HITL stage advancement without approval');
+
+  // =========================================================================
+  // 3. HUMAN APPROVAL VERIFICATION TESTS (3.5 — Ed25519 + Durable Ledger)
+  // =========================================================================
+  const freshApr = mintSignedApproval('APR-2026-102');
+  const baseExpected = {
     expectedTaskId: 'TSK-WF-001',
     expectedWorkflowId: 'WF-001',
     expectedAction: 'design-sign-off',
     expectedTarget: 'specs/tech-spec.md',
     expectedCommitOrMigration: '0d45138',
+    expectedEnvironment: 'staging',
+    trustedKeyRegistry,
+    ledgerDir: approvalLedgerDir,
     nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Accepts valid externally-issued human approval'
-);
+  };
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: { ...validApproval, issued_by: 'AGT-001', issuer_type: 'agent' },
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects self-minted Agent approval record'
-);
+  assert(
+    verifyHumanApproval({ approvalRecord: freshApr, ...baseExpected }).valid,
+    'Accepts valid Ed25519 externally-signed human approval'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    nowUtc: '2026-12-23T00:00:00Z',
-  }).valid,
-  'Rejects expired approval record'
-);
+  assert(
+    !verifyHumanApproval({
+      approvalRecord: mintSignedApproval('APR-2026-103', { issued_by: 'AGT-001', issuer_type: 'agent' }),
+      ...baseExpected,
+    }).valid,
+    'Rejects self-minted Agent approval record'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    expectedTaskId: 'TSK-DIFFERENT',
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects approval bound to wrong task_id'
-);
+  assert(
+    !verifyHumanApproval({
+      approvalRecord: mintSignedApproval('APR-2026-104'),
+      ...baseExpected,
+      nowUtc: '2026-12-23T00:00:00Z',
+    }).valid,
+    'Rejects expired approval record'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    expectedAction: 'production-ddl',
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects approval bound to wrong action_type'
-);
+  assert(
+    !verifyHumanApproval({
+      approvalRecord: mintSignedApproval('APR-2026-105'),
+      ...baseExpected,
+      expectedTaskId: 'TSK-DIFFERENT',
+    }).valid,
+    'Rejects approval bound to wrong task_id'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    expectedCommitOrMigration: 'deadbeef',
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects approval bound to wrong commit SHA'
-);
+  assert(
+    !verifyHumanApproval({
+      approvalRecord: mintSignedApproval('APR-2026-106'),
+      ...baseExpected,
+      expectedAction: 'production-ddl',
+    }).valid,
+    'Rejects approval bound to wrong action'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    usedDecisionIds: new Set(['APR-2026-100']),
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects reused approval decision_id'
-);
+  assert(
+    !verifyHumanApproval({
+      approvalRecord: mintSignedApproval('APR-2026-107'),
+      ...baseExpected,
+      expectedCommitOrMigration: 'deadbeef',
+    }).valid,
+    'Rejects approval bound to wrong commit SHA'
+  );
 
-assert(
-  !verifyHumanApproval({
-    approvalRecord: validApproval,
-    revokedDecisionIds: new Set(['APR-2026-100']),
-    nowUtc: '2026-12-22T10:00:00Z',
-  }).valid,
-  'Rejects revoked approval decision_id'
-);
+  assert(
+    !verifyHumanApproval({ approvalRecord: freshApr, ...baseExpected }).valid,
+    'Rejects reused approval decision_id from durable ledger'
+  );
 
-// =========================================================================
-// 4. WRITE-PATH & SPECIAL AGENT BOUNDARY TESTS (3.4)
-// =========================================================================
-const tmpWork = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-standards-runtime-test-'));
+  const revApr = mintSignedApproval('APR-2026-108');
+  revokeDecision(approvalLedgerDir, 'APR-2026-108');
+  assert(
+    !verifyHumanApproval({ approvalRecord: revApr, ...baseExpected }).valid,
+    'Rejects revoked approval decision_id from durable ledger'
+  );
 
-try {
+  // =========================================================================
+  // 4. WRITE-PATH & SPECIAL AGENT BOUNDARY TESTS (3.4)
+  // =========================================================================
   // AGT-006 & AGT-008 zero write enforcement
   assert(
     !verifyChangedPaths({ agentBlueprint: agt006, changedEntries: ['src/main/java/Foo.java'] }).valid,
