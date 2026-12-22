@@ -34,7 +34,7 @@ MySQL and MariaDB share historical roots but have diverged significantly in coll
 - **Supported Versions (verified `2026-12-22`, see [VERSION-POLICY.md](../../VERSION-POLICY.md)):**
   - **MySQL:** **MySQL 8.4 LTS** (Recommended Production Baseline; Premier to `2029-04-30`, Extended to `2032-04-30`); **MySQL 9.7 LTS** (Premier to `2031-04-30` — validate ecosystem compatibility before cutover). Innovation releases are NOT for long-lived production. **MySQL 8.0 reached EOL (`8.0.46`, April 2026).**
   - **MariaDB:** Active Community LTS: **10.11 LTS** (Community EOL `2028-02-16`), **11.4 LTS** (Recommended Baseline; Community EOL `2029-05-29`, Enterprise `2030-01-16`), **11.8 LTS** (Community EOL `2028-06-04`), **12.3 LTS** (Community EOL `2029-06-12`). **MariaDB 10.6 Community Maintenance ended `2026-07-06`** (commercial/enterprise only).
-- **Out of scope:** Composite/JSON indexing, InnoDB gap locks/deadlocks, binlog PITR, and security (`STD-MYSQL-002`).
+- **Out of scope:** Composite/JSON indexing, InnoDB gap locks/deadlocks, binlog PITR, and security ([STD-MYSQL-002](STD-MYSQL-002-mysql-indexing-concurrency-ops.md)).
 
 ## 3. Rules
 
@@ -88,5 +88,6 @@ CREATE TABLE customer_orders (
 
 - Extends: [STD-DB-001](../../../core/database/STD-DB-001-schema-design-and-naming.md), [STD-DB-002](../../../core/database/STD-DB-002-migrations-and-transactions.md)
 - Version Policy: [VERSION-POLICY.md](../../VERSION-POLICY.md)
+- Related Stack Standards: [STD-MYSQL-002](STD-MYSQL-002-mysql-indexing-concurrency-ops.md)
 - Enforcement Config: [configs/database/.sqlfluff](../../../../configs/database/.sqlfluff)
 - Official Sources: [MySQL 8.4 Reference Manual](https://dev.mysql.com/doc/refman/8.4/en/), [MySQL 8.0 EOL Release Notes](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/), [MariaDB Maintenance Policy](https://mariadb.org/about/)

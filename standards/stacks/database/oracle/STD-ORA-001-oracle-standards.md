@@ -37,7 +37,7 @@ Oracle Database has distinct semantics around empty strings vs. `NULL`, unindexe
   - **Current LTS:** **Oracle AI Database 26ai** (replaces 23ai as a single continuous LTS line; Premier Support until `2031-12-31`, Extended TBD — validate drivers and tooling before production cutover).
   - **Non-LTS Innovation Release:** Oracle Database `21c` (Premier ends `2027-07`, no Extended Support — NOT for long-term production).
 - **Version-Sensitive Notes:** SQL `BOOLEAN` columns and `CREATE TABLE IF NOT EXISTS` are available only on **26ai (23ai family)** and MUST NOT be used in schemas targeting 19c.
-- **Out of scope:** Advanced indexing, PL/SQL packages, partitioning, RMAN/PITR, and TDE/Unified Auditing (`STD-ORA-002`).
+- **Out of scope:** Advanced indexing, PL/SQL packages, partitioning, RMAN/PITR, and TDE/Unified Auditing ([STD-ORA-002](STD-ORA-002-oracle-indexing-plsql-ops.md)).
 
 ## 3. Rules
 
@@ -88,5 +88,6 @@ SELECT * FROM customer_orders WHERE status != '';
 
 - Extends: [STD-DB-001](../../../core/database/STD-DB-001-schema-design-and-naming.md), [STD-DB-002](../../../core/database/STD-DB-002-migrations-and-transactions.md), [STD-SEC-002](../../../core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md)
 - Version Policy: [VERSION-POLICY.md](../../VERSION-POLICY.md)
+- Related Stack Standards: [STD-ORA-002](STD-ORA-002-oracle-indexing-plsql-ops.md)
 - Enforcement Config: [configs/database/.sqlfluff](../../../../configs/database/.sqlfluff)
 - Official Sources: [Oracle Database Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/), [Oracle Lifetime Support Policy](https://www.oracle.com/assets/lsp-tech-chart-069290.pdf), [Oracle Database FAQ](https://www.oracle.com/database/faq/)

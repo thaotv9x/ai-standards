@@ -36,7 +36,7 @@ Microsoft SQL Server exhibits distinct locking behavior, implicit type-conversio
   - **Newer Mainstream:** **SQL Server 2025** (Mainstream until `2031-01-07`, Extended until `2036-01-07` — validate drivers and HA tooling prior to production adoption).
   - **Legacy / Extended Support Only:** **SQL Server 2019** (Mainstream ended `2025-02-28`; Extended Support ends `2030-01-08` — security fixes only).
 - **Edition-Sensitive Notes:** `WITH (ONLINE = ON)` index creation/rebuilds require **Enterprise Edition** or Azure SQL (Standard Edition acquires blocking locks and requires maintenance windows or Expand-and-Contract scheduling).
-- **Out of scope:** Advanced indexing, Query Store, `TRY...CATCH`, backup/recovery, and TDE/RBAC (`STD-MSSQL-002`).
+- **Out of scope:** Advanced indexing, Query Store, `TRY...CATCH`, backup/recovery, and TDE/RBAC ([STD-MSSQL-002](STD-MSSQL-002-sqlserver-indexing-procedures-ops.md)).
 
 ## 3. Rules
 
@@ -88,5 +88,6 @@ WHERE YEAR(created_at) = 2026;
 
 - Extends: [STD-DB-001](../../../core/database/STD-DB-001-schema-design-and-naming.md), [STD-DB-002](../../../core/database/STD-DB-002-migrations-and-transactions.md)
 - Version Policy: [VERSION-POLICY.md](../../VERSION-POLICY.md)
+- Related Stack Standards: [STD-MSSQL-002](STD-MSSQL-002-sqlserver-indexing-procedures-ops.md)
 - Enforcement Config: [configs/database/.sqlfluff](../../../../configs/database/.sqlfluff)
 - Official Sources: [SQL Server 2019 Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2019), [SQL Server 2022 Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2022), [SQL Server 2025 Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2025)

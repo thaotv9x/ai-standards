@@ -36,7 +36,7 @@ PostgreSQL has distinct lock-queue behaviors, MVCC characteristics, and idiomati
   - **Recommended Production Baseline:** **PostgreSQL 16, 17, or 18** (validate extensions, JDBC/client drivers, and managed-service readiness before promoting PostgreSQL 19 to production).
   - **End-of-Life (EOL):** **PostgreSQL 14** (EOL `2026-11-12`) and earlier.
 - **Version-Sensitive Notes:** Native `uuidv7()` function is available in **PostgreSQL 18+** (use application-side UUIDv7 generation or vetted extensions on PostgreSQL 15–17); `MERGE` requires PostgreSQL `15+`.
-- **Out of scope:** Specialized indexing, MVCC/deadlocks, backup/PITR, and PostgreSQL security (`STD-PG-002`).
+- **Out of scope:** Specialized indexing, MVCC/deadlocks, backup/PITR, and PostgreSQL security ([STD-PG-002](STD-PG-002-postgresql-indexing-concurrency-ops.md)).
 
 ## 3. Rules
 
@@ -89,5 +89,6 @@ CREATE INDEX ix_customer_orders_status ON customer_orders (status);
 
 - Extends: [STD-DB-001](../../../core/database/STD-DB-001-schema-design-and-naming.md), [STD-DB-002](../../../core/database/STD-DB-002-migrations-and-transactions.md)
 - Version Policy: [VERSION-POLICY.md](../../VERSION-POLICY.md)
+- Related Stack Standards: [STD-PG-002](STD-PG-002-postgresql-indexing-concurrency-ops.md)
 - Enforcement Config: [configs/database/.sqlfluff](../../../../configs/database/.sqlfluff)
 - Official Sources: [PostgreSQL Versioning Policy](https://www.postgresql.org/support/versioning/), [PostgreSQL CREATE INDEX Documentation](https://www.postgresql.org/docs/current/sql-createindex.html)

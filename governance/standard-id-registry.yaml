@@ -214,20 +214,36 @@ allocated:
       path: standards/stacks/angular/STD-ANG-003-state-forms-security-and-build-governance.md
       status: active
     - id: STD-PG-001
-      title: PostgreSQL Schema, Indexing, and Safe Migration Standards
+      title: PostgreSQL Schema, Data Types, and Safe Migration Standards
       path: standards/stacks/database/postgresql/STD-PG-001-postgresql-standards.md
+      status: active
+    - id: STD-PG-002
+      title: PostgreSQL Indexing, Concurrency, Operations, Backup, and Security
+      path: standards/stacks/database/postgresql/STD-PG-002-postgresql-indexing-concurrency-ops.md
       status: active
     - id: STD-MSSQL-001
       title: SQL Server Schema, T-SQL, and Safe Migration Standards
       path: standards/stacks/database/sqlserver/STD-MSSQL-001-sqlserver-standards.md
       status: active
+    - id: STD-MSSQL-002
+      title: SQL Server Indexing, T-SQL Procedures, Concurrency, Backup, and Security
+      path: standards/stacks/database/sqlserver/STD-MSSQL-002-sqlserver-indexing-procedures-ops.md
+      status: active
     - id: STD-ORA-001
-      title: Oracle Database Schema, PL/SQL, and Safe Migration Standards
+      title: Oracle Database Schema, Bind Variables, and Safe Migration Standards
       path: standards/stacks/database/oracle/STD-ORA-001-oracle-standards.md
+      status: active
+    - id: STD-ORA-002
+      title: Oracle Indexing, PL/SQL, Partitioning, Concurrency, Backup, and Security
+      path: standards/stacks/database/oracle/STD-ORA-002-oracle-indexing-plsql-ops.md
       status: active
     - id: STD-MYSQL-001
       title: MySQL and MariaDB Schema, InnoDB, and Safe Migration Standards
       path: standards/stacks/database/mysql/STD-MYSQL-001-mysql-standards.md
+      status: active
+    - id: STD-MYSQL-002
+      title: MySQL & MariaDB Indexing, InnoDB Concurrency, Operations, Backup, and Security
+      path: standards/stacks/database/mysql/STD-MYSQL-002-mysql-indexing-concurrency-ops.md
       status: active
   skills:
     - id: SKL-001
