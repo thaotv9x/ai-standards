@@ -24,6 +24,7 @@
 |---|---|---|---|---|
 | `STD-SE-001` | Software Engineering | Git Branching and Commit Conventions | [STD-SE-001](standards/core/software-engineering/STD-SE-001-git-branching-and-commits.md) | Implemented (Pending Acceptance) |
 | `STD-SE-002` | Software Engineering | Code Review and Pull Request Standards | [STD-SE-002](standards/core/software-engineering/STD-SE-002-code-review-and-pull-requests.md) | Implemented (Pending Acceptance) |
+| `STD-SE-003` | Software Engineering | CI/CD & Build Reproducibility | [STD-SE-003](standards/core/software-engineering/STD-SE-003-ci-cd-and-build-reproducibility.md) | Implemented (Pending Acceptance) |
 | `STD-ARCH-001` | Architecture | Modularity and Dependency Boundaries | [STD-ARCH-001](standards/core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md) | Implemented (Pending Acceptance) |
 | `STD-ARCH-002` | Architecture | Reliability, Resilience, and Observability | [STD-ARCH-002](standards/core/architecture/STD-ARCH-002-reliability-and-observability.md) | Implemented (Pending Acceptance) |
 | `STD-CODE-001` | Coding | Naming, Readability, and Complexity Control | [STD-CODE-001](standards/core/coding/STD-CODE-001-naming-readability-and-complexity.md) | Implemented (Pending Acceptance) |
@@ -34,6 +35,7 @@
 | `STD-API-002` | API | API Error Contract and Backward Compatibility | [STD-API-002](standards/core/api/STD-API-002-api-error-contract-and-compatibility.md) | Implemented (Pending Acceptance) |
 | `STD-SEC-001` | Security | Secrets Management and Configuration Security | [STD-SEC-001](standards/core/security/STD-SEC-001-secrets-and-configuration-security.md) | Implemented (Pending Acceptance) |
 | `STD-SEC-002` | Security | Input Validation, AuthN/AuthZ, OWASP, and AI Security Controls | [STD-SEC-002](standards/core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md) | Implemented (Pending Acceptance) |
+| `STD-SEC-003` | Security | Data Privacy, PII Classification & Audit Logging | [STD-SEC-003](standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md) | Implemented (Pending Acceptance) |
 | `STD-TEST-001` | Testing | Test Strategy, Pyramid, and Quality Gates | [STD-TEST-001](standards/core/testing/STD-TEST-001-test-strategy-and-pyramid.md) | Implemented (Pending Acceptance) |
 | `STD-TEST-002` | Testing | Test Determinism, Speed, and Data Isolation | [STD-TEST-002](standards/core/testing/STD-TEST-002-test-determinism-and-data-isolation.md) | Implemented (Pending Acceptance) |
 

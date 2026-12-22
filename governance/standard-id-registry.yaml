@@ -9,7 +9,7 @@ namespaces:
     domain: software-engineering
     layer: core
     path: standards/core/software-engineering
-    description: SDLC, Git workflow, branching, commits, code review, and engineering documentation
+    description: SDLC, Git workflow, branching, commits, code review, CI/CD reproducibility, and engineering documentation
   STD-ARCH:
     domain: architecture
     layer: core
@@ -34,7 +34,7 @@ namespaces:
     domain: security
     layer: core
     path: standards/core/security
-    description: Authentication, authorization, secrets, OWASP controls, supply chain, and AI safety
+    description: Authentication, authorization, secrets, OWASP controls, data privacy/PII, audit logging, supply chain, and AI safety
   STD-TEST:
     domain: testing
     layer: core
@@ -129,6 +129,10 @@ allocated:
       title: Code Review and Pull Request Standards
       path: standards/core/software-engineering/STD-SE-002-code-review-and-pull-requests.md
       status: active
+    - id: STD-SE-003
+      title: CI/CD & Build Reproducibility
+      path: standards/core/software-engineering/STD-SE-003-ci-cd-and-build-reproducibility.md
+      status: active
     - id: STD-ARCH-001
       title: Modularity and Dependency Boundaries
       path: standards/core/architecture/STD-ARCH-001-modularity-and-dependency-boundaries.md
@@ -168,6 +172,10 @@ allocated:
     - id: STD-SEC-002
       title: Input Validation, AuthN/AuthZ, OWASP, and AI Security Controls
       path: standards/core/security/STD-SEC-002-input-validation-authn-authz-and-owasp.md
+      status: active
+    - id: STD-SEC-003
+      title: Data Privacy, PII Classification & Audit Logging
+      path: standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md
       status: active
     - id: STD-TEST-001
       title: Test Strategy, Pyramid, and Quality Gates
