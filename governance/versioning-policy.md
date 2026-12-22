@@ -38,15 +38,15 @@ draft -> proposed -> active -> deprecated -> retired
 | `draft` | Work in progress; incomplete or exploratory | Ignored by sync/enforcement |
 | `proposed` | Submitted via PR/RFC for review and feedback | Informational only |
 | `active` | Approved and in force for target scope | Enforced according to `severity` (`must`/`should`/`may`) |
-| `deprecated` | Still valid temporarily; superseded by a newer standard | Emit warning; MUST specify `superseded_by` and `sunset_date` |
+| `deprecated` | Still valid temporarily; scheduled for retirement or replacement | Emit warning; MUST specify `sunset_date`, and MUST specify `superseded_by` when a replacement exists |
 | `retired` | No longer active; kept for historical traceability only | Not synced to new projects |
 
 ## 3. Deprecation & Removal Rules
 
 1. An `active` standard MUST NOT be deleted directly.
 2. It MUST first enter `deprecated` in a `MINOR` release with:
-   - `superseded_by` pointing to the replacement Standard ID (if any).
-   - `sunset_date` (recommended minimum notice window: **1 minor cycle or 90 days**).
+   - `sunset_date` (`MUST` — recommended minimum notice window: **1 minor cycle or 90 days**).
+   - `superseded_by` (`MUST` when a replacement standard exists; omit when retiring without a replacement).
    - Clear migration instructions inside the document.
 3. Moving from `deprecated` to `retired` (or removing from default profiles) MUST occur only in a `MAJOR` release.
 

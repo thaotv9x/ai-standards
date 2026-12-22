@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ai-standards.local/schemas/skill.schema.json",
+  "$id": "urn:ai-standards:schema:skill:1.0.0",
   "title": "AI-Standards Model-Agnostic Skill Schema",
   "description": "Validates metadata for reusable, model-agnostic AI skills under ai/skills/.",
   "type": "object",
@@ -95,5 +95,35 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "layer": { "const": "core" } },
+        "required": ["layer"]
+      },
+      "then": {
+        "properties": {
+          "stacks": {
+            "const": ["all"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "layer": { "const": "stack" } },
+        "required": ["layer"]
+      },
+      "then": {
+        "properties": {
+          "stacks": {
+            "items": {
+              "not": { "const": "all" }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

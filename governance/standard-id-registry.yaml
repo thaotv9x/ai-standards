@@ -43,47 +43,54 @@ namespaces:
 
   # Technology Stack Overlays
   STD-JAVA:
-    domain: coding
+    domains: [architecture, coding, database, testing]
     layer: stack
     stack: java-spring-boot
+    status: active
     path: standards/stacks/java-spring-boot
     description: Java and Spring Boot conventions, architecture, persistence, and testing
   STD-ANG:
-    domain: coding
+    domains: [architecture, coding, security, testing]
     layer: stack
     stack: angular
+    status: active
     path: standards/stacks/angular
     description: Angular and TypeScript conventions, components, state, reactivity, and testing
   STD-PG:
     domain: database
     layer: stack
     stack: postgresql
+    status: active
     path: standards/stacks/database/postgresql
     description: PostgreSQL-specific schema, indexing, query, and migration standards
   STD-MSSQL:
     domain: database
     layer: stack
     stack: sqlserver
+    status: active
     path: standards/stacks/database/sqlserver
     description: Microsoft SQL Server-specific schema, indexing, T-SQL, and migration standards
   STD-ORA:
     domain: database
     layer: stack
     stack: oracle
+    status: active
     path: standards/stacks/database/oracle
     description: Oracle Database-specific schema, PL/SQL, indexing, and migration standards
   STD-MYSQL:
     domain: database
     layer: stack
     stack: mysql
+    status: active
     path: standards/stacks/database/mysql
     description: MySQL / MariaDB-specific InnoDB, indexing, charset, and migration standards
   STD-UNITY:
-    domain: coding
+    domains: [architecture, coding, testing]
     layer: stack
     stack: unity-csharp
+    status: deferred
     path: standards/stacks/unity-csharp
-    description: Unity and C# architecture, lifecycle, memory/GC performance, assets, and testing
+    description: Reserved/deferred namespace for Unity and C# standards (excluded from active implementation)
 
   # AI Enablement, Workflows & Governance Artifacts
   SKL:
@@ -112,7 +119,7 @@ allocated:
     - id: ADR-0001
       title: Five-Layer Architecture and Three-Tier Standards Inheritance Model
       path: governance/adrs/ADR-0001-architecture-and-three-tier-standards.md
-      status: active
+      status: accepted
   standards:
     - id: STD-SE-001
       title: Git Branching and Commit Conventions

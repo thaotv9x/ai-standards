@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ai-standards.local/schemas/standard.schema.json",
+  "$id": "urn:ai-standards:schema:standard:1.0.0",
   "title": "AI-Standards Document Frontmatter Schema",
   "description": "Validates YAML frontmatter of every core and stack standard document.",
   "type": "object",
@@ -125,7 +125,8 @@
   "allOf": [
     {
       "if": {
-        "properties": { "layer": { "const": "core" } }
+        "properties": { "layer": { "const": "core" } },
+        "required": ["layer"]
       },
       "then": {
         "properties": {
@@ -137,7 +138,26 @@
     },
     {
       "if": {
-        "properties": { "status": { "const": "deprecated" } }
+        "properties": { "layer": { "const": "stack" } },
+        "required": ["layer"]
+      },
+      "then": {
+        "properties": {
+          "extends": {
+            "minItems": 1
+          },
+          "stacks": {
+            "items": {
+              "not": { "const": "all" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "deprecated" } },
+        "required": ["status"]
       },
       "then": {
         "required": ["sunset_date"]

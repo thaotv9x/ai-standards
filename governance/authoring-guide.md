@@ -50,7 +50,19 @@ last_reviewed: 2026-12-22
 - `extends`: Empty `[]` for standalone core standards; list of Core IDs (e.g., `["STD-DB-001", "STD-DB-003"]`) when a stack overlay refines Core rules.
 - `applies_to`: Concise lowercase kebab-case tags used by profiles and AI routing indexes.
 
-## 3. Recommended Document Structure
+## 3. File Naming Conventions
+
+All repository artifacts MUST use lowercase `kebab-case` slugs and match the ID prefixes registered in [standard-id-registry.yaml](standard-id-registry.yaml):
+
+| Artifact Type | Filename Pattern | Example | Notes |
+|---|---|---|---|
+| Core & Stack Standards | `STD-<PREFIX>-<NNN>-<kebab-slug>.md` | `STD-SE-001-git-branching-and-commits.md` | 3-digit sequence; YAML frontmatter required |
+| AI Skills | `SKL-<NNN>-<kebab-slug>.md` | `SKL-001-code-review.md` | 3-digit sequence; YAML frontmatter required |
+| SDLC Workflows | `<kebab-slug>.md` *(documented exception)* | `workflows/feature-delivery.md` | Carries `WF-<NNN>` in H1 heading & registry. Kept without `WF-` filename prefix to preserve stable profile/CLI paths; adopting `WF-<NNN>-<kebab-slug>.md` later requires a `MAJOR` migration |
+| ADRs | `ADR-<NNNN>-<kebab-slug>.md` | `ADR-0001-architecture-and-three-tier-standards.md` | 4-digit sequence; indexed in `governance/adrs/README.md` |
+| RFCs | `RFC-<NNNN>-<kebab-slug>.md` | `RFC-0001-api-versioning-update.md` | 4-digit sequence; indexed in `governance/rfcs/README.md` |
+
+## 4. Recommended Document Structure
 
 Use `templates/standard-doc-template.md` with these sections:
 
@@ -61,7 +73,7 @@ Use `templates/standard-doc-template.md` with these sections:
 5. **Verification & Enforcement:** How engineers, AI reviewers, and CI/linters verify compliance (link to `configs/` if automated).
 6. **References:** Related Standard IDs, ADRs, or external specifications (RFCs, OWASP, official framework docs).
 
-## 4. Writing for AI Consumption (Progressive Disclosure)
+## 5. Writing for AI Consumption (Progressive Disclosure)
 
 - Lead with clear headings and bulleted normative rules; avoid long prose paragraphs.
 - Prefer explicit rule IDs or numbered items (e.g., `R1`, `R2`) so AI reviews can cite exact rule violations (e.g., `Violates STD-SEC-002 (R3)`).

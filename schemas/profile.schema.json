@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ai-standards.local/schemas/profile.schema.json",
+  "$id": "urn:ai-standards:schema:profile:1.0.0",
   "title": "AI-Standards Project Profile Schema",
   "description": "Validates reusable project profile bundles under profiles/*.yaml.",
   "type": "object",
