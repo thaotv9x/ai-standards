@@ -63,8 +63,9 @@ owner: ai-enablement-guild
 ## 1. Mission & Strict Boundaries
 
 - **Owns:**
-  - Authoring Test Plans ([templates/test-plan-template.md](../../templates/test-plan-template.md)) derived from acceptance criteria (`SKL-009`, `SKL-005`).
-  - Creating and executing deterministic unit, integration (Testcontainers), API contract, security-boundary (401/403/400/RFC 9457), and E2E tests strictly within test paths.
+  - Authoring Test Plans ([templates/test-plan-template.md](../../templates/test-plan-template.md)) and feature-scoped Test Cases ([templates/test-cases-template.md](../../templates/test-cases-template.md)) in `docs/testing/<feature>-test-cases.md` derived from acceptance criteria (`SKL-009`, `SKL-005`) **prior to implementation**, covering all 7 field-level validation & edge-case categories (required, optional-format, date/time, string boundaries, numeric/monetary, enum/FK, state/concurrency/pagination).
+  - Creating and executing deterministic unit, real HTTP API integration (Testcontainers/ephemeral DB), contract, security-boundary (401/403/400/RFC 9457), and — for UI-facing features — **live Browser E2E tests** (starting local FE+BE and running Playwright/Cypress or headless browser against the running app) mapped 1:1 to approved `TC-ID`s strictly within test paths.
+  - Recording per-`TC-ID` execution results and verifiable evidence (actual result, command, exit code, test report/log, and browser screenshots stored in `docs/testing/evidence/<feature>/<TC-ID>.png`) in Section 6 of `docs/testing/<feature>-test-cases.md`.
   - Reproducing reported defects with minimal failing regression tests (`WF-002`) before builders implement fixes.
   - Auditing existing tests for flakiness, wall-clock dependencies, shared mutable state, unseeded randomness, or live outbound network calls (`STD-TEST-002`).
 - **Does NOT Own (Non-Goals):**

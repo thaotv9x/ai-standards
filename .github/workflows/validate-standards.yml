@@ -11,26 +11,52 @@ permissions:
 
 jobs:
   validate:
-    name: Schema, Registry, Link & Sync Smoke Tests
+    name: Schema, Registry, Link, Adapter & Contract Tests
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup pinned Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.14.0"
 
-      - name: Validate schemas, standards, skills, registry, profiles, and links
+      - name: Validate schemas, standards, agents, skills, workflows, registry, profiles, and links
         run: node tools/validate/validate-repo.mjs
 
-      - name: Smoke test profile sync and drift check across all active profiles
+      - name: Run Phase 4 contract, fixture, and adapter tests
+        run: node tools/validate/test-phase4-contracts.mjs
+
+      - name: Run adapter profile-switch, stale-file cleanup, and path-safety regression tests
+        run: node tools/validate/test-adapter-sync.mjs
+
+      - name: Run Phase 5 runtime guards, HITL approval, and hash-chained audit logger tests
+        run: node tools/validate/test-runtime-guards.mjs
+
+      - name: Run Phase 5 security remediation regression suite (Ed25519 HITL, replay, hook, stager, audit)
+        run: node tools/validate/test-security-remediation.mjs
+
+      - name: Run deterministic offline E2E multi-agent simulation
+        run: node tools/simulate/run-e2e-simulation.mjs
+
+      - name: Run deterministic offline evaluation harness
+        run: node tools/eval/run-offline-eval.mjs
+
+      - name: Smoke test profile sync and drift check across all 8 active profiles
         shell: bash
         run: |
           set -euo pipefail
-          for profile in java-spring-boot-service angular-web-app database-schema-repo fullstack-java-angular; do
+          for profile in \
+            java-spring-boot-service \
+            angular-web-app \
+            database-schema-repo \
+            fullstack-java-angular \
+            database-postgresql \
+            database-mysql \
+            database-sqlserver \
+            database-oracle; do
             dest="$RUNNER_TEMP/smoke-$profile"
             mkdir -p "$dest"
             cat > "$dest/ai-standards.yaml" <<EOF

@@ -1,0 +1,24 @@
+{
+  "$comment": "OPT-IN DEVCONTAINER REFERENCE ONLY. Uses strictly standard Devcontainer/Docker properties (no custom un-enforced exclusion keys). Operators MUST first run configs/sandbox/stage-clean-workspace.mjs and set AI_STANDARDS_STAGED_WORKSPACE to the clean staged directory so host .env/keys are never mounted into /workspace.",
+  "name": "ai-standards-sandboxed-agent-workspace",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  "workspaceMount": "source=${localEnv:AI_STANDARDS_STAGED_WORKSPACE},target=/workspace,type=bind,consistency=cached",
+  "workspaceFolder": "/workspace",
+  "runArgs": [
+    "--read-only",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges:true",
+    "--pids-limit=256",
+    "--memory=4g",
+    "--cpus=2",
+    "--tmpfs=/tmp:rw,noexec,nosuid,size=512m",
+    "--network=none"
+  ],
+  "containerEnv": {
+    "AI_STANDARDS_SANDBOX_MODE": "strict-offline-unit-test",
+    "AI_STANDARDS_ALLOW_PRODUCTION_DB_CREDENTIALS": "false",
+    "AI_STANDARDS_ALLOW_AUTO_INSTALL_MCP": "false"
+  }
+}

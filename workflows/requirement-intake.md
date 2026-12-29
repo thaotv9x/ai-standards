@@ -67,8 +67,8 @@ Every stage transition MUST exchange validated `TaskEnvelope` and `ResultEnvelop
 - **Owner Agents:** `AGT-007` (`qa-tester`) + `AGT-006` (`security-reviewer`) | **Execution Mode:** Parallel read-only review
 - **Inputs:** Draft Requirement Brief.
 - **Skills & Standards:** `SKL-005`, `SKL-003`; `STD-TEST-001`, `STD-SEC-002`, `STD-SEC-003`.
-- **Activities:** `AGT-007` verifies every acceptance criterion has objective `PASS/FAIL` conditions covering negative/error/auth paths. `AGT-006` screens for AuthN/RBAC gaps, PII minimization/retention obligations, and prohibited requests (e.g., auth bypasses).
-- **Expected Outputs & Exit Gate:** Zero ambiguous acceptance criteria and all security/privacy constraints explicitly captured (<= 2 revision rounds).
+- **Activities:** `AGT-007` verifies every acceptance criterion has objective `PASS/FAIL` conditions AND drafts the initial feature-scoped Test Cases matrix (`AC-ID` ↔ `TC-ID`, covering required/optional field validation, date/time, boundary, negative, auth, and PII cases per [templates/test-cases-template.md](../templates/test-cases-template.md)). `AGT-006` screens for AuthN/RBAC gaps, PII minimization/retention obligations, and prohibited requests (e.g., auth bypasses).
+- **Expected Outputs & Exit Gate:** Zero ambiguous acceptance criteria, draft feature Test Cases covering 100% of `AC-ID`s, and all security/privacy constraints explicitly captured (<= 2 revision rounds).
 
 ### Stage 4 — `human-scope-approval`
 - **Owner:** Human Product & Engineering Owner (facilitated by `AGT-001`) | **Execution Mode:** Human-in-the-Loop Gate (`NEEDS_HUMAN_APPROVAL`)

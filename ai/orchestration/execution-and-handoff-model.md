@@ -31,7 +31,7 @@ When two Agents disagree (e.g., builder vs. reviewer), resolve using strict prec
 - **On 3rd Failure / Unresolvable Blocker:** Immediately transition the envelope to `BLOCKED`, attach complete observed logs/exit codes, and escalate to a human owner—never enter unbounded retry loops.
 - **No Silent Security Downgrade:** If the configured `tier-reasoning-high` model is unavailable for `AGT-006` (`security-reviewer`), halt and notify the human rather than falling back to a lower-capability model.
 
-## 5. Mandatory Human-in-the-Loop (HITL) Approval Gates
+## 5. Mandatory Human-in-the-Loop (HITL) Approval Gates & Cryptographic Trust Architecture
 
 Autonomous execution MUST pause (`result_status: "NEEDS_HUMAN_APPROVAL"`) before any of the following:
 - Approving Technical Specifications, ADRs, or architectural boundary changes (`WF-003`, `WF-006`).
@@ -40,6 +40,18 @@ Autonomous execution MUST pause (`result_status: "NEEDS_HUMAN_APPROVAL"`) before
 - Adding new external third-party dependencies (`STD-SEC-002 R6`).
 - Executing `git push`, merging into `main`, creating Git tags/releases, or deploying to production (`WF-005`).
 
-## 6. Execution Audit Trail
+### HITL Trust, Key Management & Durable Replay Prevention (`tools/runtime/approval-store.mjs`)
 
-Every orchestration run records a redacted, append-only execution log capturing `task_id`, `workflow_id`, `stage`, `agent_id`, `model_id`, `timestamp_utc`, `commit_sha`, invoked tools, cited `STD-*` IDs, `result_status`, and human approval decision IDs (aligned with [STD-SEC-003](../../standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md) R4, R6–R7).
+- **Cryptographic Authenticity:** Human approvals MUST conform to [schemas/approval-record.schema.json](../../schemas/approval-record.schema.json) and carry a valid **Ed25519 signature** (`signature_algorithm: "ed25519"`) over the deterministic canonical 12-field payload (`decision_id`, `issued_by`, `issuer_type`, `task_id`, `workflow_id`, `action`, `target`, `commit_or_migration`, `environment`, `issued_at`, `expires_at`, `signing_key_id`). Plain caller-provided JSON fields (`issued_by`, `issuer_type`) are NEVER trusted without cryptographic verification against an allowlisted `trustedKeyRegistry`.
+- **Key Management Boundary:** Private Ed25519 signing keys MUST reside strictly outside the Agent workspace, container mount, and LLM prompt context (in an external human-controller KMS/HSM or human workstation). Agents can NEVER self-sign trusted approvals.
+- **Strict Context Binding:** Callers MUST supply all 6 expected context parameters (`task_id`, `workflow_id`, `action`, `target`, `commit_or_migration`, `environment`); omitting any expected field fails closed.
+- **Atomic Replay Prevention & Revocation:** Consumed `decision_id`s are claimed atomically across processes via OS-kernel exclusive-create (`fs.openSync(..., 'wx')`) claim files under `<ledgerDir>/consumed/`, surviving concurrent races and mid-consumption crashes without allowing replay. Revoked decisions and signing keys are checked in persistent `<ledgerDir>/revoked.json`; any ledger corruption fails closed.
+- **Production Deployment Prerequisite:** Integrating the local Ed25519 verification boundary and ledger with an organization's production IdP/KMS/HSM approval service remains a deployment prerequisite before autonomous production use.
+
+## 6. Execution Audit Trail & External Anchoring
+
+Every orchestration run records a redacted, schema-validated ([schemas/audit-record.schema.json](../../schemas/audit-record.schema.json)), SHA-256 hash-chained JSONL execution log (`tools/runtime/audit-logger.mjs`) capturing `audit_record_id`, `task_id`, `workflow_id`, `agent_id`, `model_tier`/`model_id`, `timestamp_utc`, `commit_sha`, `tools_invoked`, `standards_cited`, `result_status`, `approval_decision_id`, `previous_record_hash`, and `record_hash` (aligned with [STD-SEC-003](../../standards/core/security/STD-SEC-003-data-privacy-pii-and-audit-logging.md) R4, R6–R7).
+
+- **Redaction Scope & Limitation:** Unconstrained string fields (`summary`, `model_id`) are scrubbed for common secrets and PII before hashing and persistence; regex redaction is defense-in-depth and does not replace avoiding raw secret entry.
+- **External Hash-Chain Anchoring & WORM Disclosure:** A local SHA-256 hash chain provides tamper evidence only, NOT WORM immutability. Operators MUST anchor `(count, head_hash)` externally (`writeAnchorCheckpoint` / `--expected-count` + `--expected-head-hash`) to detect tail truncation or full log replacement, and ship logs to external WORM storage for production immutability.
+- **Lock Recovery:** Cross-process appends use atomic `wx` lockfiles recording `{ pid, created_at_ms }`; dead-PID stale locks are recovered only after TTL expiry and verified `ESRCH`, never stealing locks from live writers.

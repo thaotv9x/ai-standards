@@ -437,6 +437,58 @@ for (const file of benchmarkFiles) {
   }
 }
 
+// Validate local MCP template (disabled by default, zero auto-install, zero prod DB credentials)
+const mcpTemplatePath = path.join(REPO_ROOT, 'ai', 'mcp', 'local-mcp-template.json');
+if (fs.existsSync(mcpTemplatePath)) {
+  try {
+    const rawMcp = fs.readFileSync(mcpTemplatePath, 'utf8');
+    const tpl = JSON.parse(rawMcp);
+    if (tpl.enabled !== false) fail('ai/mcp/local-mcp-template.json: enabled MUST be false.');
+    if (tpl.auto_install !== false) fail('ai/mcp/local-mcp-template.json: auto_install MUST be false.');
+    if (tpl.allow_production_db_credentials !== false) {
+      fail('ai/mcp/local-mcp-template.json: allow_production_db_credentials MUST be false.');
+    }
+    if (tpl.default_mode !== 'read-only') fail('ai/mcp/local-mcp-template.json: default_mode MUST be "read-only".');
+    if (/(?:postgres|mysql|mssql|oracle):\/\/[^\s<]/i.test(rawMcp) || /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/.test(rawMcp)) {
+      fail('ai/mcp/local-mcp-template.json: MUST NOT contain real database URIs or secrets.');
+    }
+    for (const [srvName, srv] of Object.entries(tpl.mcpServers || {})) {
+      if (srv.enabled !== false) fail(`ai/mcp/local-mcp-template.json (${srvName}): server enabled MUST be false.`);
+      if (srv.access_mode !== 'read-only') fail(`ai/mcp/local-mcp-template.json (${srvName}): access_mode MUST be "read-only".`);
+      for (const agt of srv.allowed_agents || []) {
+        if (!foundAgents.has(agt)) fail(`ai/mcp/local-mcp-template.json (${srvName}): unknown Agent ID "${agt}".`);
+      }
+    }
+  } catch (err) {
+    fail(`Invalid JSON in ai/mcp/local-mcp-template.json: ${err.message}`);
+  }
+}
+
+// Validate sandbox Devcontainer reference configuration
+const sandboxCfgPath = path.join(REPO_ROOT, 'configs', 'sandbox', 'devcontainer.sandbox.json');
+if (fs.existsSync(sandboxCfgPath)) {
+  try {
+    const sb = JSON.parse(fs.readFileSync(sandboxCfgPath, 'utf8'));
+    if (!sb.remoteUser || sb.remoteUser === 'root') {
+      fail('configs/sandbox/devcontainer.sandbox.json: remoteUser MUST be a non-root user.');
+    }
+    if ('excludedHostPathsPolicy' in sb) {
+      fail('configs/sandbox/devcontainer.sandbox.json: MUST NOT include un-enforced custom excludedHostPathsPolicy key.');
+    }
+    if (typeof sb.workspaceMount !== 'string' || sb.workspaceMount.includes('${localWorkspaceFolder}')) {
+      fail('configs/sandbox/devcontainer.sandbox.json: workspaceMount MUST mount staged clean workspace (${localEnv:AI_STANDARDS_STAGED_WORKSPACE}), not raw ${localWorkspaceFolder}.');
+    }
+    const runArgs = Array.isArray(sb.runArgs) ? sb.runArgs : [];
+    for (const reqArg of ['--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--network=none']) {
+      if (!runArgs.includes(reqArg)) {
+        fail(`configs/sandbox/devcontainer.sandbox.json: runArgs missing required hardening flag "${reqArg}".`);
+      }
+    }
+  } catch (err) {
+    fail(`Invalid JSON in configs/sandbox/devcontainer.sandbox.json: ${err.message}`);
+  }
+}
+
 // 8. Verify bidirectional registry parity
 function checkRegistryGroup(regEntries, diskMap, label) {
   const regMap = new Map();
