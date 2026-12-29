@@ -49,6 +49,7 @@ include:
     - templates/pr-template.md
     - templates/code-review-checklist.md
     - templates/test-plan-template.md
+    - templates/test-cases-template.md
   configs:
     - configs/java/checkstyle.xml
     - configs/database/.sqlfluff

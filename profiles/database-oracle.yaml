@@ -34,6 +34,7 @@ include:
     - templates/pr-template.md
     - templates/code-review-checklist.md
     - templates/test-plan-template.md
+    - templates/test-cases-template.md
   configs:
     - configs/database/.sqlfluff
     - configs/database/dialects/oracle.sqlfluff

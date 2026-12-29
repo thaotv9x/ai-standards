@@ -11,6 +11,7 @@ Reusable, language-agnostic templates for both `AI-Standards` governance and con
 | Pull Request | [pr-template.md](pr-template.md) | Reusable PR template for consumer repositories |
 | Code Review Checklist | [code-review-checklist.md](code-review-checklist.md) | Human and AI review checklist mapped to Core Standard IDs |
 | Test Plan | [test-plan-template.md](test-plan-template.md) | Structured verification strategy for features and releases |
+| Feature Test Cases | [test-cases-template.md](test-cases-template.md) | Per-feature Test Cases (`AC-ID` ↔ `TC-ID`) with 7-category field-level validation & edge-case coverage |
 | Project Manifest | [ai-standards-manifest-template.yaml](ai-standards-manifest-template.yaml) | Consumer repo `ai-standards.yaml` configuration for syncing standards |
 | Consumer CI Drift Check | [consumer-ci-drift-check.yml](consumer-ci-drift-check.yml) | Reusable GitHub Actions PR workflow enforcing `--check` in downstream repos |
 | AI Skill Document | [skill-doc-template.md](skill-doc-template.md) | Authoring model-agnostic AI Skills conforming to `schemas/skill.schema.json` |

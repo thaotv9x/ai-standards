@@ -72,11 +72,11 @@ End-to-end human + AI workflow for delivering new features and non-trivial enhan
 Every stage transition MUST exchange validated `TaskEnvelope` and `ResultEnvelope` payloads conforming to [schemas/task-envelope.schema.json](../schemas/task-envelope.schema.json).
 
 ### Stage 1 — `clarify-and-specify`
-- **Owner Agent:** `AGT-002` (`solution-architect`) | **Execution Mode:** Sequential (after [WF-006](requirement-intake.md) if raw requirements need intake)
+- **Owner Agents:** `AGT-002` (`solution-architect`) + `AGT-007` (`qa-tester`) | **Execution Mode:** Sequential (`AGT-002` Spec -> `AGT-007` Feature Test Cases; after [WF-006](requirement-intake.md) if raw requirements need intake)
 - **Inputs:** Product requirement brief, existing domain/API context, `.ai-standards-local/overrides.md`.
-- **Skills & Standards:** `SKL-009`, `SKL-004`, `SKL-002`, `SKL-011`; `STD-ARCH-001`, `STD-ARCH-002`, `STD-API-001`, `STD-API-002`, `STD-SEC-002`, `STD-SEC-003`.
-- **Activities:** Clarify edge cases and non-goals; author Technical Specification ([templates/tech-spec-template.md](../templates/tech-spec-template.md)), OpenAPI contract updates, and `proposed` ADR(s) if architectural boundaries change.
-- **Expected Outputs & Exit Gate:** Unambiguous spec, data/PII classification, and verifiable PASS/FAIL acceptance criteria signed off by Human Owner (`NEEDS_HUMAN_APPROVAL` gate).
+- **Skills & Standards:** `SKL-009`, `SKL-004`, `SKL-002`, `SKL-005`, `SKL-011`; `STD-ARCH-001`, `STD-ARCH-002`, `STD-API-001`, `STD-API-002`, `STD-SEC-002`, `STD-SEC-003`, `STD-TEST-001`, `STD-TEST-002`.
+- **Activities:** `AGT-002` clarifies edge cases and non-goals, authors Technical Specification ([templates/tech-spec-template.md](../templates/tech-spec-template.md)), OpenAPI contract updates, and `proposed` ADR(s) if architectural boundaries change. `AGT-007` immediately derives the feature-scoped Test Cases specification (`docs/testing/<feature>-test-cases.md` using [templates/test-cases-template.md](../templates/test-cases-template.md)) with 100% `AC-ID` ↔ `TC-ID` traceability covering all 7 field-level validation & edge-case categories (required, optional-format, date/time, boundary, numeric, enum/FK, state/concurrency/pagination) plus security/PII cases.
+- **Expected Outputs & Exit Gate:** Unambiguous Tech Spec, data/PII classification, verifiable PASS/FAIL acceptance criteria, and complete feature Test Cases (`docs/testing/<feature>-test-cases.md`) signed off together by Human Owner (`NEEDS_HUMAN_APPROVAL` gate).
 
 ### Stage 2 — `plan-and-branch`
 - **Owner Agent:** `AGT-001` (`ai-orchestrator`) | **Execution Mode:** Sequential
@@ -94,10 +94,10 @@ Every stage transition MUST exchange validated `TaskEnvelope` and `ResultEnvelop
 
 ### Stage 4 — `test-and-verify`
 - **Owner Agent:** `AGT-007` (`qa-tester`) | **Execution Mode:** Sequential
-- **Inputs:** Implemented diff `commit_sha`, acceptance criteria, test-only `allowed_write_paths`.
-- **Skills & Standards:** `SKL-005`; `STD-TEST-001`, `STD-TEST-002`, `STD-API-002`, `STD-SEC-002`.
-- **Activities:** Author/verify deterministic unit, integration (Testcontainers), contract, and auth-denial tests strictly in test paths (never editing production code). Execute full affected test suite and attach observed command strings and exit codes.
-- **Expected Outputs & Exit Gate:** 100% passing tests with zero unexplained skipped tests; any production bug returns `FAILED` to `AGT-001` for builder remediation (<= 2 attempts).
+- **Inputs:** Implemented diff `commit_sha`, approved feature Test Cases (`docs/testing/<feature>-test-cases.md`), acceptance criteria, test-only `allowed_write_paths`.
+- **Skills & Standards:** `SKL-005`; `STD-TEST-001`, `STD-TEST-002`, `STD-API-002`, `STD-SEC-002`, `STD-SEC-003`.
+- **Activities:** Automate and execute deterministic unit, real HTTP API integration (Testcontainers/ephemeral DB), contract, field-validation, auth-denial, and PII/audit tests mapped 1:1 to every approved `TC-ID` in `docs/testing/<feature>-test-cases.md` strictly in test paths (never editing production code). For UI-facing features, start the local app (FE+BE) and run real Browser E2E tests (Playwright/Cypress or headless browser) verifying critical user journeys and inline form-validation errors, capturing screenshots into `docs/testing/evidence/<feature>/<TC-ID>.png`. Record per-`TC-ID` actual results and observed evidence (commands, exit codes, report/log/screenshot paths) in Section 6 of `docs/testing/<feature>-test-cases.md` and attach verbatim command outputs in `verification_evidence`.
+- **Expected Outputs & Exit Gate:** 100% of approved `TC-ID`s automated, passing on real API/DB (and real Browser E2E with screenshot evidence for UI features), and documented in Section 6 with zero unexplained skipped tests; any production bug returns `FAILED` to `AGT-001` for builder remediation (<= 2 attempts).
 
 ### Stage 5 — `review-and-pull-request`
 - **Owner Agents:** `AGT-008` (`code-reviewer`) + `AGT-006` (`security-reviewer`) via [WF-007](pr-review-and-security-gate.md), aggregated by `AGT-001` | **Execution Mode:** Parallel read-only review
